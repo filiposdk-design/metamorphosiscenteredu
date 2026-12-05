@@ -97,7 +97,8 @@
   .t-display { font-family: var(--font-serif); font-weight: 500; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem); line-height: 1.05; letter-spacing: -0.02em; }
   .t-h1 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(2rem, 1.45rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.015em; }
   .t-h2 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem); line-height: 1.15; letter-spacing: -0.01em; }
-  .t-display, .t-h1, .t-h2 { overflow-wrap: anywhere; hyphens: auto; }
+  .t-display, .t-h1, .t-h2 { overflow-wrap: break-word; hyphens: manual; }
+  @media (max-width: 639px) { .t-h1 { overflow-wrap: anywhere; } }
   .t-h3 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem); line-height: 1.25; letter-spacing: -0.005em; }
   .t-card-title { font-family: var(--font-sans); font-weight: 600; font-size: 1.1875rem; line-height: 1.35; letter-spacing: -0.005em; color: var(--color-plum); text-wrap: balance; }
   .t-h4 { font-family: var(--font-sans); font-weight: 600; font-size: 1.125rem; line-height: 1.4; color: var(--color-plum); }

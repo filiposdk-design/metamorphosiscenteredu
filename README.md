@@ -80,7 +80,21 @@ npm run icons
 
 ## Hosting
 
-Deploy to **Netlify**: build command `npm run build`, publish directory `dist`. The three forms use Netlify Forms, which Netlify detects automatically from the built HTML:
+The site is hosted on **GitHub Pages**: https://filiposdk-design.github.io/metamorphosiscenteredu/
+
+Every push to `main` builds and deploys automatically (`.github/workflows/deploy.yml`, about one minute). Check progress under the repo's **Actions** tab.
+
+The site currently lives under the sub-path `/metamorphosiscenteredu`. The workflow sets `SITE_BASE`, and `astro.config.mjs` prefixes every internal link and image at build time. Locally, `npm run dev` and `npm run build` still serve from `/`.
+
+**Connecting metamorphosiscenteredu.gr later:**
+
+1. In the repo: Settings → Pages → Custom domain → `metamorphosiscenteredu.gr`, then tick *Enforce HTTPS* once it's offered.
+2. At the domain registrar: four `A` records for the apex pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`, plus a `CNAME` record for `www` pointing to `filiposdk-design.github.io`.
+3. In `deploy.yml`: delete the `SITE_BASE` line and set `SITE_URL: https://metamorphosiscenteredu.gr`.
+
+### Forms (not working on GitHub Pages yet)
+
+GitHub Pages only serves static files, so the three forms below have nowhere to send their data. They were built for Netlify Forms. On Pages, submitting one shows the «Κάτι πήγε στραβά» error. Before launch, either connect a form service (for example Formspree: change each form's `action` to its endpoint) or host on Netlify, where they work as-is:
 
 | Form name | Page | Notes |
 |---|---|---|
@@ -88,7 +102,7 @@ Deploy to **Netlify**: build command `npm run build`, publish directory `dist`. 
 | `epikoinonia` | /epikoinonia/ | contact form |
 | `aitisi-ekpaidefti` | /gine-ekpaideftis/ | educator application with CV upload (PDF, ≤ 5 MB, checked in the browser) |
 
-After the first deploy: in Netlify → Forms, set email notifications to hi@metamorphosiscenter.gr. Each form has a honeypot field (`bot-field`). If the site is hosted anywhere other than Netlify, the forms need another backend and `initForms` in `src/scripts/site.ts` must point at it.
+Each form has a honeypot field (`bot-field`) and is sent by `initForms` in `src/scripts/site.ts`, which posts to the form's `action` URL. Send notifications to hi@metamorphosiscenter.gr.
 
 ## Launch checklist
 
