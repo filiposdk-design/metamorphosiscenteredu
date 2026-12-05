@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import Pending from './Pending.astro';
+interface Props {
+  showLink?: boolean;
+}
+const { showLink = true } = Astro.props;
+---
+<section class="section bg-lilac-50" aria-labelledby="founder-title">
+  <div class="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="reveal lg:col-span-5">
+      <div class="arch mx-auto max-w-[400px]">
+        <img src="/images/educators/vivian-magalia.webp" alt="Vivian Magalia, ιδρύτρια του Metamorphosis Center" width="800" height="800" loading="lazy" decoding="async" class="img-cover aspect-[4/5]" />
+      </div>
+    </div>
+    <div class="reveal lg:col-span-7">
+      <p class="t-eyebrow">Από την ιδρύτρια</p>
+      <h2 id="founder-title" class="t-h2 mt-4">«Από όσα έπαθα, σε <em>όσα έμαθα.</em>»</h2>
+      <div class="prose-body mt-8 max-w-[60ch] text-[1.0625rem] lg:text-[1.125rem]">
+        <p>Για χρόνια δούλεψα με ανθρώπους στο θεραπευτικό πλαίσιο, και είδα ξανά και ξανά το ίδιο πράγμα: η αλλαγή ξεκινά τη στιγμή που κάποιος <em class="text-plum">καταλαβαίνει</em>. Όταν η γνώση γίνεται δική του.</p>
+        <p>Το Metamorphosis Center Education γεννήθηκε από αυτή την παρατήρηση. Ήθελα έναν χώρο όπου επαγγελματίες και άνθρωποι κάθε ηλικίας μαθαίνουν από εκπαιδευτές που εφαρμόζουν όσα διδάσκουν, σε ομάδες αρκετά μικρές ώστε να ακουστεί η φωνή του καθενός.</p>
+        <p>Αν είσαι εδώ, κάτι θέλεις να αλλάξεις. Ας ξεκινήσουμε από τη γνώση.</p>
+      </div>
+      <div class="mt-10 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <p class="font-serif text-3xl italic text-plum">Vivian Magalia</p>
+          <p class="t-small mt-1 text-ink-muted">Ιδρύτρια, Metamorphosis Center <Pending label="κείμενο προς έγκριση" class="ml-1" /></p>
+        </div>
+        {showLink && <a href="/filosofia/" class="link-arrow"><span>Η φιλοσοφία μας</span><Icon name="arrow-right" /></a>}
+      </div>
+    </div>
+  </div>
+</section>

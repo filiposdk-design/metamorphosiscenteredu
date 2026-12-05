@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import MethodSection from '../components/MethodSection.astro';
+import FounderNote from '../components/FounderNote.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { site } from '../lib/site';
+---
+<Layout title="Η φιλοσοφία μας">
+  <section class="pb-[var(--section-y)] pt-12 lg:pt-16" aria-labelledby="phil-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <p class="t-eyebrow">Μετα-Μόρφωση</p>
+        <h1 id="phil-title" class="t-display mt-5 !text-[clamp(2.5rem,1.7rem+3.2vw,4rem)]">Εκεί όπου η γνώση συναντά <em>την εμπειρία.</em></h1>
+        <p class="t-lead mt-7 !max-w-[58ch] text-ink">Το Metamorphosis Center Education είναι η εκπαιδευτική πλατφόρμα του Metamorphosis Center: ένας χώρος όπου η μάθηση γίνεται αφετηρία προσωπικής και επαγγελματικής εξέλιξης.</p>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="media aspect-[4/5] rounded-[var(--radius-lg)] shadow-md">
+          <img src="/images/placeholder/hero-workshop.webp" alt="Βιωματικό σεμινάριο σε μικρή ομάδα" width="560" height="340" class="img-cover object-[35%_center]" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-white" aria-labelledby="why-name">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <h2 id="why-name" class="t-h2 reveal lg:col-span-5">Γιατί <em>«Μετα-Μόρφωση»</em></h2>
+      <p class="reveal text-[1.125rem] leading-relaxed text-ink lg:col-span-7 lg:text-[1.25rem]">
+        Η λέξη κρύβει τη φιλοσοφία μας: η <em class="text-plum">μόρφωση</em> είναι το πρώτο βήμα, η <em class="text-plum">μεταμόρφωση</em> είναι ο στόχος. Γνώση που μένει στη θεωρία δεν αλλάζει τίποτα. Γνώση που γίνεται πράξη αλλάζει τον τρόπο που δουλεύεις, σχετίζεσαι και ζεις.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="for-whom">
+    <div class="container-x">
+      <h2 id="for-whom" class="t-h2 reveal">Για ποιους <em>υπάρχουμε</em></h2>
+      <ul class="mt-12 grid gap-6 md:grid-cols-3" data-stagger>
+        {[
+          { icon: 'briefcase', t: 'Για επαγγελματίες', d: 'που θέλουν να εξελίξουν τις γνώσεις και τις δεξιότητές τους.' },
+          { icon: 'sprout', t: 'Για ανθρώπους', d: 'που θέλουν να γνωρίσουν καλύτερα τον εαυτό τους και να αναπτύξουν νέες δυνατότητες.' },
+          { icon: 'presentation', t: 'Για εκπαιδευτές', d: 'που θέλουν να μοιραστούν τη γνώση τους σε ένα πλαίσιο με αξίες.' },
+        ].map((x) => (
+          <li class="card reveal p-8">
+            <Icon name={x.icon as 'briefcase'} size={28} class="text-pink-deep" />
+            <p class="t-card-title mt-5">{x.t}</p>
+            <p class="mt-2 text-ink">{x.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <MethodSection />
+  <FounderNote showLink={false} />
+
+  <section class="section" aria-labelledby="center-title">
+    <div class="container-x grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-7">
+        <p class="t-eyebrow reveal">Το Metamorphosis Center</p>
+        <h2 id="center-title" class="t-h2 reveal mt-4">Ένα κέντρο ψυχικής υγείας <em>πίσω από κάθε μάθημα</em></h2>
+        <p class="reveal mt-6 max-w-[62ch] text-ink">Το Metamorphosis Center είναι κέντρο ψυχικής υγείας, προσωπικής ανάπτυξης και ολιστικής ευεξίας με έδρα την Κοζάνη, που προσφέρει υπηρεσίες δια ζώσης και online σε όλη την Ελλάδα. Η εκπαιδευτική μας πλατφόρμα στηρίζεται στην εμπειρία αυτής της διεπιστημονικής ομάδας.</p>
+      </div>
+      <div class="reveal lg:col-span-5 lg:text-right">
+        <a href={site.parent.home} class="btn btn-secondary" rel="noopener">Επισκέψου το Metamorphosis Center <Icon name="arrow-up-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <FinalCta />
+</Layout>

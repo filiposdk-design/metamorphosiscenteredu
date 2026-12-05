@@ -1,0 +1,15 @@
+---
+import { dayNum, shortMonth } from '../lib/format';
+
+interface Props {
+  date: string;
+  monthOnly?: boolean;
+  limited?: boolean;
+}
+const { date, monthOnly = false, limited = false } = Astro.props;
+---
+<div class:list={['date-block', limited && 'is-limited']} aria-hidden="true">
+  {monthOnly
+    ? <><span class="d is-month uppercase">{shortMonth(date)}</span><span class="m">{date.slice(0, 4)}</span></>
+    : <><span class="d">{dayNum(date)}</span><span class="m">{shortMonth(date)}</span></>}
+</div>

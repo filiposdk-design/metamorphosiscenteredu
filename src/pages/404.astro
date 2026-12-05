@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+---
+<Layout title="Η σελίδα δεν βρέθηκε">
+  <section class="section" aria-labelledby="nf-title">
+    <div class="container-x max-w-3xl text-center">
+      <p class="t-num font-serif text-[clamp(5rem,4rem+6vw,9rem)] leading-none text-lilac">404</p>
+      <h1 id="nf-title" class="t-h1 mt-6">Αυτή η σελίδα δεν υπάρχει <em>(ακόμα).</em></h1>
+      <p class="t-lead mx-auto mt-5 text-ink-muted">Ίσως το πρόγραμμα ολοκληρώθηκε ή ο σύνδεσμος άλλαξε.</p>
+      <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="/imerologio/" class="btn btn-primary">Δες το ημερολόγιο <Icon name="arrow-right" class="nudge" /></a>
+        <a href="/" class="btn btn-secondary">Αρχική</a>
+      </div>
+    </div>
+  </section>
+</Layout>

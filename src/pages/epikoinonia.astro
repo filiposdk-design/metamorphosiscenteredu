@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import FormStatus from '../components/FormStatus.astro';
+import { site } from '../lib/site';
+---
+<Layout title="Επικοινωνία">
+  <section class="pb-[var(--section-y)] pt-12 lg:pt-16" aria-labelledby="contact-title">
+    <div class="container-x grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <p class="t-eyebrow">Επικοινωνία</p>
+        <h1 id="contact-title" class="t-h1 mt-5">Μίλησε <em>μαζί μας</em></h1>
+        <p class="t-lead mt-6 text-ink">Για ερωτήσεις σχετικά με προγράμματα, ομαδικές εγγραφές φορέων ή συνεργασίες.</p>
+
+        <ul class="mt-12 space-y-8">
+          <li class="flex gap-5">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pink-50 text-pink-deep"><Icon name="phone" /></span>
+            <div>
+              <p class="t-small text-ink-muted">Τηλέφωνο</p>
+              <a href={site.phoneHref} class="t-num font-serif text-2xl text-plum hover:text-pink-deep">{site.phone}</a>
+              <p class="t-small mt-1 text-ink-muted">{site.hours}</p>
+            </div>
+          </li>
+          <li class="flex gap-5">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pink-50 text-pink-deep"><Icon name="mail" /></span>
+            <div class="min-w-0">
+              <p class="t-small text-ink-muted">Email</p>
+              <a href={`mailto:${site.email}`} class="break-all font-serif text-2xl text-plum hover:text-pink-deep">{site.email}</a>
+            </div>
+          </li>
+          <li class="flex gap-5">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pink-50 text-pink-deep"><Icon name="map-pin" /></span>
+            <div>
+              <p class="t-small text-ink-muted">Τοποθεσία</p>
+              <p class="font-serif text-2xl text-plum">{site.address}</p>
+              <p class="t-small mt-1 text-ink-muted">Online σε όλη την Ελλάδα</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-7">
+        <form
+          name="epikoinonia"
+          method="POST"
+          action="/"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-ajax
+          data-hide-on-success
+          data-success="Το μήνυμά σου στάλθηκε. Θα σου απαντήσουμε σύντομα."
+          data-error="Κάτι πήγε στραβά από τη δική μας πλευρά. Δοκίμασε ξανά σε λίγο ή κάλεσέ μας."
+          class="card grid gap-6 p-6 sm:p-8 lg:p-10"
+        >
+          <input type="hidden" name="form-name" value="epikoinonia" />
+          <p hidden><label>Μην το συμπληρώσεις: <input name="bot-field" /></label></p>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="field"><label for="c-name" class="label">Όνομα *</label><input id="c-name" name="name" required autocomplete="name" class="input" /></div>
+            <div class="field"><label for="c-email" class="label">Email *</label><input id="c-email" name="email" type="email" required autocomplete="email" inputmode="email" class="input" /></div>
+          </div>
+          <div class="field">
+            <label for="c-subject" class="label">Θέμα</label>
+            <select id="c-subject" name="subject" class="select">
+              <option>Ερώτηση για πρόγραμμα</option>
+              <option>Ομαδική εγγραφή φορέα</option>
+              <option>Συνεργασία</option>
+              <option>Άλλο</option>
+            </select>
+          </div>
+          <div class="field"><label for="c-msg" class="label">Μήνυμα *</label><textarea id="c-msg" name="message" required class="textarea"></textarea></div>
+          <label class="checkbox">
+            <input id="c-consent" type="checkbox" name="consent" required />
+            <span>Συμφωνώ με την επεξεργασία των στοιχείων μου για την απάντηση στο μήνυμά μου, σύμφωνα με την <a href={site.parent.privacy} class="link" rel="noopener">Πολιτική Απορρήτου</a>. *</span>
+          </label>
+          <div><button type="submit" class="btn btn-primary">Αποστολή μηνύματος <Icon name="arrow-right" class="nudge" /></button></div>
+        </form>
+        <FormStatus />
+      </div>
+    </div>
+  </section>
+</Layout>

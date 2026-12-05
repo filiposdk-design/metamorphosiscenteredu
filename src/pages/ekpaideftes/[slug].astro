@@ -1,0 +1,81 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Pending from '../../components/Pending.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import BecomeEducatorBand from '../../components/BecomeEducatorBand.astro';
+import { educators, type Educator } from '../../data/educators';
+import { programsByEducator } from '../../data/programs';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return educators.map((educator) => ({ params: { slug: educator.slug }, props: { educator } }));
+}
+
+interface Props {
+  educator: Educator;
+}
+const { educator: e } = Astro.props;
+const list = programsByEducator(e.slug);
+---
+<Layout title={e.name}>
+  <nav aria-label="Διαδρομή" class="container-x pt-8">
+    <ol class="t-small flex flex-wrap items-center gap-2 text-ink-muted">
+      <li><a href="/" class="hover:text-pink-deep">Αρχική</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="/ekpaideftes/" class="hover:text-pink-deep">Εκπαιδευτές</a></li>
+    </ol>
+  </nav>
+
+  <section class="pb-[var(--section-y)] pt-10 lg:pt-14" aria-labelledby="person-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-4">
+        <div class="arch mx-auto max-w-[360px]">
+          {e.photo ? <img src={e.photo} alt={e.name} width="800" height="800" fetchpriority="high" class="img-cover aspect-[4/5]" /> : <div class="monogram"><span aria-hidden="true">{e.initials}</span></div>}
+        </div>
+      </div>
+      <div class="lg:col-span-8">
+        <p class="t-eyebrow">{e.label}</p>
+        <h1 id="person-title" class="t-h1 mt-5">{e.name}</h1>
+        <p class="t-lead mt-4 !max-w-[60ch] text-plum">{e.role}</p>
+        <p class="t-small mt-4 inline-flex items-center gap-2 text-ink-muted"><Icon name="map-pin" size={16} />{e.location}</p>
+
+        <hr class="hairline-gold my-10" />
+
+        <h2 class="t-h3">Σχετικά με {e.nameAcc}</h2>
+        <div class="prose-body mt-5 max-w-[64ch] text-[1.0625rem] text-ink">{e.bio.map((b) => <p>{b}</p>)}</div>
+        {e.bioPending && <p class="mt-4"><Pending label="βιογραφικό προς έγκριση από τον/την ίδιο/α" /></p>}
+
+        <h2 class="t-h3 mt-12">Εξειδικεύσεις</h2>
+        <ul class="mt-5 flex flex-wrap gap-2">{e.specialties.map((s) => <li class="chip">{s}</li>)}</ul>
+
+        <div class="mt-10 rounded-[var(--radius-md)] border border-line bg-white p-6">
+          <p class="t-card-title">Ατομικές συνεδρίες</p>
+          <p class="mt-2 max-w-[56ch] text-ink">Για ψυχοθεραπεία ή εξατομικευμένη υποστήριξη με {e.nameAcc}, δες τις θεραπευτικές υπηρεσίες του Metamorphosis Center.</p>
+          <a href={site.prebook.base} class="link-arrow mt-4 text-[0.9375rem]" rel="noopener"><span>Κλείσε συνεδρία στο Prebook</span><Icon name="arrow-up-right" /></a>
+        </div>
+
+        {e.website && (
+          <a href={e.website.url} class="link-arrow mt-10" rel="noopener"><span>Προσωπική ιστοσελίδα · {e.website.label}</span><Icon name="arrow-up-right" /></a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section border-t border-line" aria-labelledby="person-programs">
+    <div class="container-x">
+      <h2 id="person-programs" class="t-h2 reveal">Προγράμματα <em>{e.nameGen}</em></h2>
+      {list.length > 0
+        ? <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-stagger>{list.map((p) => <ProgramCard program={p} />)}</div>
+        : (
+          <div class="card reveal mt-10 p-10 text-center">
+            <p class="t-h4">Νέα προγράμματα ετοιμάζονται.</p>
+            <p class="mt-2 text-ink-muted">Γράψου στο newsletter για να μάθεις πρώτος/η πότε ανοίγουν οι εγγραφές.</p>
+            <a href="/programmata/" class="link-arrow mt-6"><span>Δες όλα τα προγράμματα</span><Icon name="arrow-right" /></a>
+          </div>
+        )}
+    </div>
+  </section>
+
+  <div class="pb-[var(--section-y)]"><BecomeEducatorBand /></div>
+</Layout>

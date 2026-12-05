@@ -1,0 +1,69 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import LibraryCard from '../../components/LibraryCard.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { library } from '../../data/library';
+import { programs } from '../../data/programs';
+import { site } from '../../lib/site';
+
+const free = programs.filter((p) => p.price === 0 && p.externalUrl).slice(0, 3);
+---
+<Layout title="Ψηφιακή Βιβλιοθήκη">
+  <section class="pb-10 pt-12 lg:pt-16" aria-labelledby="lib-title">
+    <div class="container-x">
+      <p class="t-eyebrow">Ψηφιακή Βιβλιοθήκη</p>
+      <h1 id="lib-title" class="t-h1 mt-4">Γνώση που παίρνεις <em>μαζί σου</em></h1>
+      <p class="t-lead mt-5 text-ink-muted">E-books, οδηγοί και πρακτικά εργαλεία από τους εκπαιδευτές μας. Τα αγοράζεις μία φορά, τα κατεβάζεις στη συσκευή σου και τα έχεις για πάντα.</p>
+      <div class="mt-10 flex flex-wrap gap-2" role="group" aria-label="Φίλτρο βιβλιοθήκης" data-lib-filter>
+        <button type="button" class="chip" aria-pressed="true" data-f="">Όλα</button>
+        <button type="button" class="chip" aria-pressed="false" data-f="ebook">E-books</button>
+        <button type="button" class="chip" aria-pressed="false" data-f="toolkit">Εργαλεία & φύλλα εργασίας</button>
+        <button type="button" class="chip" aria-pressed="false" data-f="pro">Για επαγγελματίες</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-[var(--section-y)]" aria-label="Τίτλοι">
+    <div class="container-x">
+      <div class="grid gap-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12" data-lib-results data-stagger>
+        {library.map((item) => <LibraryCard item={item} filterable />)}
+      </div>
+      <p class="t-small mt-14 inline-flex items-center gap-2 text-ink-muted"><Icon name="mail" size={16} />PDF στο email σου · Χωρίς αποστολή, χωρίς αναμονή</p>
+    </div>
+  </section>
+
+  <section class="section bg-lilac-50" aria-labelledby="free-title">
+    <div class="container-x">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-2xl">
+          <p class="t-eyebrow reveal">Δωρεάν υλικό</p>
+          <h2 id="free-title" class="t-h2 reveal mt-4">Γνώρισε τον τρόπο μας, <em>δωρεάν</em></h2>
+          <p class="reveal mt-5 text-ink-muted">Διαλογισμοί και μικρά μαθήματα για να γνωρίσεις τον τρόπο που δουλεύουμε.</p>
+        </div>
+        <a href={site.parent.freeCourses} class="link-arrow reveal shrink-0" rel="noopener"><span>Όλο το δωρεάν υλικό</span><Icon name="arrow-up-right" /></a>
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+        {free.map((p) => <ProgramCard program={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-[var(--section-y)]"><Newsletter /></div>
+</Layout>
+
+<script>
+  const bar = document.querySelector('[data-lib-filter]');
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-library]'));
+  bar?.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+    b.addEventListener('click', () => {
+      bar.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const f = b.dataset.f || '';
+      items.forEach((el) => {
+        el.hidden = !(!f || (f === 'pro' ? el.dataset.pro === 'true' : el.dataset.kind === f));
+        el.classList.add('is-in');
+      });
+    }),
+  );
+</script>

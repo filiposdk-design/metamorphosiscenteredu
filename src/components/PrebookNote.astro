@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  kind?: 'booking' | 'product';
+  class?: string;
+  tone?: 'default' | 'inverse';
+}
+const { kind = 'booking', class: className, tone = 'default' } = Astro.props;
+const tipId = `pb-tip-${Math.random().toString(36).slice(2, 8)}`;
+const text = kind === 'booking'
+  ? 'Κράτηση θέσης μέσω Prebook · Επιβεβαίωση στο email σου'
+  : 'Ασφαλής πληρωμή μέσω Prebook · Το αρχείο έρχεται στο email σου';
+---
+<p class:list={['t-small flex items-start gap-2', tone === 'inverse' ? 'text-lilac' : 'text-ink-muted', className]}>
+  <Icon name="shield-check" size={16} class="mt-[3px] shrink-0" />
+  <span>
+    {text}
+    <span class="group relative inline-block align-middle">
+      <button type="button" class="ml-1 inline-grid h-6 w-6 place-items-center rounded-full align-[-6px] hover:bg-lilac-50" aria-describedby={tipId}>
+        <Icon name="info" size={15} />
+        <span class="sr-only">Τι είναι το Prebook;</span>
+      </button>
+      <span id={tipId} role="tooltip" class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-lg bg-night px-4 py-3 text-left text-[0.8125rem] font-normal leading-snug text-ecru opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+        Το Prebook είναι η πλατφόρμα κρατήσεων του Metamorphosis Center. Δεν χρειάζεται να κατεβάσεις εφαρμογή.
+      </span>
+    </span>
+  </span>
+</p>

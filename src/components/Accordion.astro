@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+
+interface Item {
+  q: string;
+  a: string;
+}
+interface Props {
+  items: Item[];
+  id: string;
+  openFirst?: boolean;
+}
+const { items, id, openFirst = false } = Astro.props;
+---
+<div class="border-t border-line">
+  {items.map((item, i) => {
+    const open = openFirst && i === 0;
+    return (
+      <div class="acc-item">
+        <h3 class="m-0">
+          <button type="button" class="acc-trigger" aria-expanded={String(open)} aria-controls={`${id}-${i}`} id={`${id}-${i}-btn`} data-acc-trigger>
+            <span>{item.q}</span>
+            <span class="acc-icon"><Icon name="chevron-down" /></span>
+          </button>
+        </h3>
+        <div id={`${id}-${i}`} class:list={['acc-panel', open && 'is-open']} role="region" aria-labelledby={`${id}-${i}-btn`} inert={!open}>
+          <div><div class="acc-body prose-body" set:html={item.a} /></div>
+        </div>
+      </div>
+    );
+  })}
+</div>

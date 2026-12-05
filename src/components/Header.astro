@@ -1,0 +1,125 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+import { pillars } from '../data/pillars';
+import { upcomingPrograms, programHref } from '../data/programs';
+import { programDateLabel } from '../lib/format';
+
+const path = Astro.url.pathname;
+const isActive = (prefix: string) => (prefix === '/' ? path === '/' : path.startsWith(prefix));
+const next = upcomingPrograms()[0];
+
+const nav = [
+  { href: '/imerologio/', label: 'Ημερολόγιο' },
+  { href: '/vivliothiki/', label: 'Βιβλιοθήκη' },
+  { href: '/ekpaideftes/', label: 'Εκπαιδευτές' },
+];
+const megaCols = [pillars.slice(0, 2), pillars.slice(2)];
+---
+<a href="#main" class="skip-link">Μετάβαση στο περιεχόμενο</a>
+
+<div class="bg-plum text-lilac">
+  <div class="container-x flex h-10 items-center justify-between gap-4 text-[0.8125rem]">
+    <a href={site.parent.home} class="inline-flex items-center gap-1.5 hover:text-ecru" rel="noopener">
+      <span class="hidden sm:inline">Μέρος του</span><span class="whitespace-nowrap">Metamorphosis Center</span>
+      <Icon name="arrow-up-right" size={14} />
+    </a>
+    <div class="flex items-center gap-5">
+      <a href={site.phoneHref} class="t-num inline-flex items-center gap-1.5 hover:text-ecru">
+        <Icon name="phone" size={14} /><span class="sr-only sm:not-sr-only">{site.phone}</span>
+      </a>
+      <a href={site.prebook.base} class="inline-flex items-center gap-1.5 hover:text-ecru" rel="noopener">
+        <Icon name="user" size={14} /><span>Σύνδεση</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" data-header>
+  <div class="container-x bar flex items-center justify-between gap-6">
+    <a href="/" aria-label="Metamorphosis Center Education, αρχική σελίδα" class="shrink-0">
+      <Logo />
+    </a>
+
+    <nav aria-label="Κύρια πλοήγηση" class="hidden items-center gap-7 lg:flex">
+      <button
+        type="button"
+        class="nav-link"
+        aria-expanded="false"
+        aria-controls="mega-programs"
+        data-mega-trigger
+        aria-current={isActive('/programmata') ? 'page' : undefined}
+      >
+        Προγράμματα <Icon name="chevron-down" />
+      </button>
+      {nav.map((n) => (
+        <a href={n.href} class="nav-link" aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="hidden items-center gap-6 lg:flex">
+      <a href="/gine-ekpaideftis/" class="link text-[0.9375rem] font-semibold" aria-current={isActive('/gine-ekpaideftis') ? 'page' : undefined}>Γίνε Εκπαιδευτής</a>
+      <a href="/imerologio/" class="btn btn-primary btn-sm">Δες το ημερολόγιο</a>
+    </div>
+
+    <button type="button" class="icon-btn -mr-2 text-plum lg:hidden" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+      <Icon name="menu" />
+    </button>
+  </div>
+
+  <div id="mega-programs" class="mega hidden lg:block" data-mega>
+    <div class="container-x grid grid-cols-12 gap-8 py-10">
+      {megaCols.map((col) => (
+        <ul class="col-span-4 space-y-1">
+          {col.map((p) => (
+            <li>
+              <a href={p.href} class="mega-link">
+                <strong>{p.title}</strong>
+                <span>{p.menuLine}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))}
+      <div class="col-span-4">
+        {next && (
+          <a href={programHref(next)} class="card card-hover block p-6">
+            <p class="t-eyebrow">Επόμενη εκπαίδευση</p>
+            <p class="t-h4 mt-3">{next.title}</p>
+            <p class="t-small mt-2 text-ink-muted">{programDateLabel(next)}</p>
+            <span class="link-arrow mt-4 text-[0.9375rem]"><span>Δες το πρόγραμμα</span><Icon name="arrow-right" /></span>
+          </a>
+        )}
+      </div>
+      <div class="col-span-12 border-t border-line pt-5">
+        <a href="/programmata/" class="link-arrow"><span>Όλα τα προγράμματα</span><Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu" role="dialog" aria-modal="true" aria-label="Μενού" data-menu>
+  <div class="container-x flex h-[72px] shrink-0 items-center justify-between">
+    <Logo tone="inverse" />
+    <button type="button" class="icon-btn -mr-2 text-ecru hover:bg-white/10" aria-label="Κλείσιμο μενού" data-menu-close>
+      <Icon name="x" />
+    </button>
+  </div>
+  <nav aria-label="Μενού κινητού" class="container-x flex-1 pt-4 pb-8">
+    <a href="/programmata/" class="m-link">Προγράμματα <Icon name="arrow-right" /></a>
+    <div class="border-b border-white/10 py-3 pl-1">
+      {pillars.map((p) => <a href={p.href} class="m-sub">{p.title}</a>)}
+    </div>
+    <a href="/imerologio/" class="m-link">Ημερολόγιο <Icon name="arrow-right" /></a>
+    <a href="/vivliothiki/" class="m-link">Βιβλιοθήκη <Icon name="arrow-right" /></a>
+    <a href="/ekpaideftes/" class="m-link">Εκπαιδευτές <Icon name="arrow-right" /></a>
+    <a href="/gine-ekpaideftis/" class="m-link">Γίνε Εκπαιδευτής <Icon name="arrow-right" /></a>
+    <a href="/filosofia/" class="m-link">Η φιλοσοφία μας <Icon name="arrow-right" /></a>
+    <a href="/epikoinonia/" class="m-link">Επικοινωνία <Icon name="arrow-right" /></a>
+  </nav>
+  <div class="container-x shrink-0 pb-[calc(24px+env(safe-area-inset-bottom))]">
+    <a href="/imerologio/" class="btn btn-primary btn-block">Δες το ημερολόγιο <Icon name="arrow-right" class="nudge" /></a>
+    <p class="t-small mt-4 text-center text-lilac">Ερωτήσεις; Κάλεσε στο <a href={site.phoneHref} class="t-num font-semibold text-ecru underline underline-offset-4">{site.phone}</a></p>
+  </div>
+</div>

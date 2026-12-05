@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProgramRow from '../components/ProgramRow.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { upcomingPrograms } from '../data/programs';
+import { monthKey, monthYear } from '../lib/format';
+
+const upcoming = upcomingPrograms();
+const groups = new Map<string, typeof upcoming>();
+for (const p of upcoming) {
+  const k = monthKey(p.startDate!);
+  groups.set(k, [...(groups.get(k) ?? []), p]);
+}
+---
+<Layout title="Ημερολόγιο εκπαιδεύσεων">
+  <section class="pb-8 pt-12 lg:pt-16" aria-labelledby="cal-title">
+    <div class="container-x">
+      <p class="t-eyebrow">Ημερολόγιο</p>
+      <h1 id="cal-title" class="t-h1 mt-4">Ημερολόγιο <em>εκπαιδεύσεων</em></h1>
+      <p class="t-lead mt-5 text-ink-muted">Όλες οι επόμενες εκπαιδεύσεις, με χρονολογική σειρά. Οι θέσεις είναι περιορισμένες.</p>
+
+      <div class="mt-10 flex flex-wrap gap-2" role="group" aria-label="Τρόπος παρακολούθησης" data-cal-filter>
+        <button type="button" class="chip" aria-pressed="true" data-mode="">Όλα</button>
+        <button type="button" class="chip" aria-pressed="false" data-mode="in-person">Δια ζώσης</button>
+        <button type="button" class="chip" aria-pressed="false" data-mode="online">Online</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-[var(--section-y)]" aria-label="Επόμενες εκπαιδεύσεις" data-calendar>
+    <div class="container-x">
+      {[...groups.entries()].map(([key, list]) => (
+        <div class="mt-12 first:mt-4" data-month>
+          <h2 class="t-h3 flex items-center gap-4">{monthYear(`${key}-01`)}<span class="h-px flex-1 bg-gold/40" aria-hidden="true"></span></h2>
+          <ul class="mt-4" data-list>{list.map((p) => <ProgramRow program={p} />)}</ul>
+        </div>
+      ))}
+
+      <div class="card mt-10 p-10 text-center" data-cal-empty hidden={upcoming.length > 0}>
+        <p class="t-h4" data-cal-empty-title>Ετοιμάζουμε τις επόμενες εκπαιδεύσεις.</p>
+        <p class="mt-2 text-ink-muted">Γράψου στο newsletter και μάθε πρώτος/η τις ημερομηνίες.</p>
+      </div>
+
+      <p class="mt-16 font-serif text-2xl text-plum">Θέλεις να μαθαίνεις πρώτος/η τις νέες ημερομηνίες;</p>
+    </div>
+  </section>
+
+  <Newsletter />
+</Layout>
+
+<script>
+  const filter = document.querySelector('[data-cal-filter]');
+  const months = Array.from(document.querySelectorAll<HTMLElement>('[data-month]'));
+  const emptyAll = document.querySelector<HTMLElement>('[data-cal-empty]');
+  const today = new Date().toISOString().slice(0, 10);
+  const apply = (mode: string) => {
+    let any = false;
+    months.forEach((m) => {
+      let shown = 0;
+      m.querySelectorAll<HTMLElement>('li[data-mode]').forEach((row) => {
+        const rowMode = row.dataset.mode || '';
+        const past = row.dataset.end && row.dataset.end < today;
+        const ok = !past && (!mode || (mode === 'online' ? rowMode.startsWith('online') : rowMode === mode));
+        row.hidden = !ok;
+        if (ok) { shown++; row.classList.add('is-in'); }
+      });
+      m.hidden = shown === 0;
+      if (shown) any = true;
+    });
+    if (emptyAll) {
+      emptyAll.hidden = any;
+      const t = emptyAll.querySelector('[data-cal-empty-title]');
+      if (t) t.textContent = mode ? 'Δεν υπάρχουν προγραμματισμένες εκπαιδεύσεις με αυτόν τον τρόπο παρακολούθησης.' : 'Ετοιμάζουμε τις επόμενες εκπαιδεύσεις.';
+    }
+  };
+  filter?.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+    b.addEventListener('click', () => {
+      filter.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply(b.dataset.mode || '');
+    }),
+  );
+  apply('');
+</script>

@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="form-status" role="status" aria-live="polite" tabindex="-1" hidden data-form-status>
+  <span data-status-icon="success"><Icon name="circle-check" /></span>
+  <span data-status-icon="error" hidden><Icon name="info" /></span>
+  <span data-form-status-text></span>
+</div>

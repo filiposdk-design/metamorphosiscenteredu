@@ -1,0 +1,40 @@
+---
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import Pending from './Pending.astro';
+import { site } from '../lib/site';
+
+// Interim social proof: public Google reviews of the Center (not of education programs).
+// Replace with 3–5 education testimonials (with written consent) when available.
+const reviews = [
+  { text: 'Εμπιστοσύνη! Και αποτελεσματικότητα! Η κυρία Βίβιαν έχει εξαιρετικές γνώσεις!', name: 'Anais M.' },
+  { text: 'Σας ευχαριστούμε πολύ για αυτό το ταξίδι, που παρότι πολλές φορές είναι επίπονο, αξίζει τον κόπο.', name: 'Roza F.' },
+  { text: 'Υπέροχη εμπειρία, με αποτελέσματα που ούτε καν φανταζόμουν!', name: 'Κριτική στο Google' },
+];
+---
+<section class="section" aria-labelledby="testimonials-title">
+  <div class="container-x">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <SectionHeading id="testimonials-title" eyebrow="Τι λένε για εμάς" title="Εμπειρίες που <em>μιλούν</em>" class="reveal" />
+      <div class="reveal flex items-center gap-4 lg:pb-2">
+        <div class="flex text-gold" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map(() => <Icon name="star" size={20} class="fill-current" />)}
+        </div>
+        <p class="t-small text-ink"><strong class="font-semibold text-plum">5,0</strong> από 11 κριτικές<br /><span class="text-ink-muted">Το Metamorphosis Center στο Google</span></p>
+      </div>
+    </div>
+    <ul class="mt-12 grid gap-6 md:grid-cols-3" data-stagger>
+      {reviews.map((r) => (
+        <li class="card reveal flex flex-col p-7 lg:p-8">
+          <Icon name="quote" size={28} class="text-pink-soft" />
+          <blockquote class="mt-5 flex-1 font-serif text-[1.5rem] leading-snug text-plum">«{r.text}»</blockquote>
+          <p class="t-small mt-6 font-semibold text-ink">{r.name}</p>
+          <p class="t-small text-ink-muted">Κριτική για το Metamorphosis Center</p>
+        </li>
+      ))}
+    </ul>
+    {site.showPending && (
+      <p class="mt-6"><Pending label="αναμένονται 3–5 μαρτυρίες συμμετεχόντων σε εκπαιδεύσεις" /></p>
+    )}
+  </div>
+</section>

@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  price: string | null;
+  href: string;
+  label: string;
+  external?: boolean;
+  /** Small label above the price, e.g. «Τιμή κύκλου». */
+  priceLabel?: string;
+  /** Shown when there is no price. */
+  fallback?: { label: string; value: string };
+}
+const { price, href, label, external = true, priceLabel = 'Τιμή', fallback = { label: 'Μικρές ομάδες', value: 'Λίγες θέσεις' } } = Astro.props;
+---
+<div class="sticky-cta" data-sticky-cta>
+  <div class="flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <p class="t-small text-ink-muted">{price ? priceLabel : fallback.label}</p>
+      <p class="t-num truncate font-serif text-[1.25rem] leading-tight text-plum">{price ?? fallback.value}</p>
+    </div>
+    <a href={href} class="btn btn-primary shrink-0 whitespace-nowrap" rel={external ? 'noopener' : undefined}>{label} <Icon name="arrow-right" class="nudge" /></a>
+  </div>
+</div>

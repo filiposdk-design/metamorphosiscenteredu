@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  title?: string;
+  body?: string;
+  primary?: { href: string; label: string };
+  secondary?: { href: string; label: string };
+}
+const {
+  title = 'Επένδυσε στη γνώση. <em>Επένδυσε στον εαυτό σου.</em>',
+  body,
+  primary = { href: '/imerologio/', label: 'Δες το ημερολόγιο' },
+  secondary = { href: '/vivliothiki/', label: 'ή ξεκίνα από τη Βιβλιοθήκη' },
+} = Astro.props;
+---
+<section class="section border-t border-line" aria-label="Επόμενο βήμα">
+  <div class="container-x text-center">
+    <div class="reveal mx-auto max-w-3xl">
+      <svg viewBox="410 20 380 250" class="mx-auto h-10 w-auto" aria-hidden="true"><g fill="#53405D"><path d="M600 25 780 100 600 175 420 100Z" /><path d="M494 137 600 181 706 137V203Q600 256 494 203Z" /></g><path d="M766 105v96" stroke="#9A7436" stroke-width="8" fill="none" /><circle cx="766" cy="206" r="10" fill="#9A7436" /></svg>
+      <h2 class="t-h2 mt-8" set:html={title} />
+      {body && <p class="t-lead mx-auto mt-5 text-ink-muted">{body}</p>}
+      <div class="mt-10 flex flex-col items-center justify-center gap-5 sm:flex-row">
+        <a href={primary.href} class="btn btn-primary">{primary.label} <Icon name="arrow-right" class="nudge" /></a>
+        {secondary && <a href={secondary.href} class="link-arrow"><span>{secondary.label}</span><Icon name="arrow-right" /></a>}
+      </div>
+      <slot />
+    </div>
+  </div>
+</section>

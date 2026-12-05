@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import type { Educator } from '../data/educators';
+import { programsByEducator } from '../data/programs';
+import { plural } from '../lib/format';
+
+interface Props {
+  educator: Educator;
+}
+const { educator: e } = Astro.props;
+const count = programsByEducator(e.slug).length;
+---
+<article class="card-hover reveal relative flex flex-col">
+  <div class="arch">
+    {e.photo
+      ? <img src={e.photo} alt="" width="800" height="800" loading="lazy" decoding="async" class="img-cover aspect-[4/5]" />
+      : <div class="monogram"><span aria-hidden="true">{e.initials}</span></div>}
+  </div>
+  <h3 class="t-card-title mt-6">
+    <a href={`/ekpaideftes/${e.slug}/`} class="stretched hover:text-pink-deep">{e.name}</a>
+  </h3>
+  <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-muted">{e.credential}</p>
+  <div class="mt-auto flex items-center justify-between gap-4 pt-4">
+    <p class="t-small font-semibold text-plum">{count > 0 ? plural(count, ['πρόγραμμα', 'προγράμματα']) : 'Σύντομα προγράμματα'}</p>
+    <span class="link-arrow text-[0.9375rem]" aria-hidden="true"><span>Προφίλ</span><Icon name="arrow-right" /></span>
+  </div>
+</article>

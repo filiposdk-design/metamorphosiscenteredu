@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EducatorCard from '../../components/EducatorCard.astro';
+import BecomeEducatorBand from '../../components/BecomeEducatorBand.astro';
+import Pending from '../../components/Pending.astro';
+import { educators } from '../../data/educators';
+import { programsByEducator } from '../../data/programs';
+import { site } from '../../lib/site';
+
+// Educators who run programs first, then the rest in data order.
+const sorted = [...educators].sort((a, b) => programsByEducator(b.slug).length - programsByEducator(a.slug).length);
+---
+<Layout title="Οι εκπαιδευτές μας">
+  <section class="pb-12 pt-12 lg:pt-16" aria-labelledby="edu-title">
+    <div class="container-x">
+      <p class="t-eyebrow">Εκπαιδευτές</p>
+      <h1 id="edu-title" class="t-h1 mt-4">Οι εκπαιδευτές <em>μας</em></h1>
+      <p class="t-lead mt-5 text-ink-muted">Ψυχολόγοι, θεραπευτές, ερευνητές και πανεπιστημιακοί. Κάθε εκπαιδευτής μας εργάζεται ενεργά στο πεδίο που διδάσκει.</p>
+      {site.showPending && <p class="mt-6"><Pending label="βιογραφικά προς έγκριση από τους ίδιους" /></p>}
+    </div>
+  </section>
+
+  <section class="pb-[var(--section-y)]" aria-label="Λίστα εκπαιδευτών">
+    <div class="container-x grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {sorted.map((e) => <EducatorCard educator={e} />)}
+    </div>
+  </section>
+
+  <div class="pb-[var(--section-y)]"><BecomeEducatorBand /></div>
+</Layout>

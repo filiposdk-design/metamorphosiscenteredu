@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import Pending from './Pending.astro';
+import { type Program, programHref } from '../data/programs';
+import { pillarById } from '../data/pillars';
+import { educatorBySlug } from '../data/educators';
+import { formatPrice, hoursLabel, modeLabel, programDateLabel, searchable, typeLabel } from '../lib/format';
+import { pillars as allPillars } from '../data/pillars';
+
+interface Props {
+  program: Program;
+  headingLevel?: 'h2' | 'h3';
+  filterable?: boolean;
+}
+const { program: p, headingLevel: H = 'h3', filterable = false } = Astro.props;
+const educator = p.educator ? educatorBySlug(p.educator) : undefined;
+const price = formatPrice(p.price);
+const date = programDateLabel(p);
+const external = Boolean(p.externalUrl);
+const pillarSlugs = p.pillars.map((id) => allPillars.find((x) => x.id === id)!.slug).join(' ');
+const searchText = searchable([p.title, p.headline, p.lead, p.eyebrow, educator?.name].filter(Boolean).join(' '));
+---
+<article
+  class="card card-hover reveal flex flex-col overflow-hidden"
+  data-program={filterable ? '' : undefined}
+  data-pillars={filterable ? pillarSlugs : undefined}
+  data-educator={filterable ? (p.educator ?? '') : undefined}
+  data-mode={filterable ? (p.mode ?? '') : undefined}
+  data-type={filterable ? p.type : undefined}
+  data-date={filterable ? (p.startDate ?? '') : undefined}
+  data-search={filterable ? searchText : undefined}
+  data-end={p.endDate}
+>
+  <div class="media aspect-[16/10] rounded-none">
+    <img src={p.image} alt="" loading="lazy" decoding="async" width="693" height="340" class="img-cover" />
+  </div>
+  <div class="flex flex-1 flex-col p-6 lg:p-7">
+    <p class="t-eyebrow">{pillarById(p.pillars[0]).title}</p>
+    <H class="t-card-title mt-3">
+      <a href={programHref(p)} class="stretched" rel={external ? 'noopener' : undefined}>{p.title}</a>
+    </H>
+    {educator && <p class="t-small mt-2 inline-flex items-center gap-1.5 text-ink-muted"><Icon name="user" size={15} />{educator.name}</p>}
+    <ul class="t-small mt-5 flex flex-wrap gap-x-5 gap-y-2 text-ink">
+      <li class="inline-flex items-center gap-1.5"><Icon name="calendar" size={16} class="text-plum" />{date ?? (external ? 'Άμεση πρόσβαση' : <Pending label="ημερομηνία προς επιβεβαίωση" />)}</li>
+      {(hoursLabel(p) || p.lessons) && <li class="inline-flex items-center gap-1.5"><Icon name="clock" size={16} class="text-plum" />{p.lessons ?? hoursLabel(p)}</li>}
+      <li class="inline-flex items-center gap-1.5"><Icon name={p.mode === 'in-person' ? 'map-pin' : 'monitor'} size={16} class="text-plum" />{p.mode ? modeLabel[p.mode] : <Pending label="τρόπος προς επιβεβαίωση" />}</li>
+      {p.groupSize && <li class="inline-flex items-center gap-1.5"><Icon name="users" size={16} class="text-plum" />{p.groupSize}</li>}
+    </ul>
+    <div class="mt-auto flex items-end justify-between gap-4 pt-6">
+      <p class:list={[p.price === 'request' ? 't-small font-semibold' : 't-num font-serif text-xl', 'text-plum']}>
+        {p.price === 'request' ? 'Τιμή κατόπιν επικοινωνίας' : (price ?? <Pending label="τιμή προς επιβεβαίωση" />)}
+        <span class="sr-only"> · {typeLabel[p.type]}</span>
+      </p>
+      <span class="link-arrow text-[0.9375rem]" aria-hidden="true">
+        <span>{external ? 'Στο μάθημα' : 'Λεπτομέρειες'}</span>
+        <Icon name={external ? 'arrow-up-right' : 'arrow-right'} />
+      </span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,22 @@
+{
+  "name": "metamorphosis-center-education",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "icons": "node scripts/build-icons.mjs",
+    "import:prebook": "node scripts/import-prebook.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.11",
+    "@tailwindcss/vite": "4.3.4",
+    "tailwindcss": "4.3.4"
+  },
+  "devDependencies": {
+    "lucide-static": "1.73.0",
+    "sharp": "0.35.6"
+  }
+}

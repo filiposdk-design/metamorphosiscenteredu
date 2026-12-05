@@ -1,0 +1,298 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import Pending from '../../components/Pending.astro';
+import PrebookNote from '../../components/PrebookNote.astro';
+import Accordion from '../../components/Accordion.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import StickyCta from '../../components/StickyCta.astro';
+import { ownPrograms, programs, type Program } from '../../data/programs';
+import { pillarById } from '../../data/pillars';
+import { educatorBySlug } from '../../data/educators';
+import { bookingFaq } from '../../data/faq';
+import { formatPrice, hoursLabel, modeLabel, programDateLabel } from '../../lib/format';
+import { site } from '../../lib/site';
+import type { IconName } from '../../lib/icons';
+
+export function getStaticPaths() {
+  return ownPrograms.map((program) => ({ params: { slug: program.slug }, props: { program } }));
+}
+
+interface Props {
+  program: Program;
+}
+const { program: p } = Astro.props;
+const pillar = pillarById(p.pillars[0]);
+const educator = p.educator ? educatorBySlug(p.educator) : undefined;
+const price = formatPrice(p.price);
+const date = programDateLabel(p);
+const bookingHref = p.bookingUrl ?? site.prebook.base;
+const isPro = p.pillars.includes('professional');
+const cta = p.onDemand ? 'Κλείσε ραντεβού' : 'Κράτησε θέση';
+const aboutBlocks = (p.about ?? []).filter((b, i) => !(i < 2 && b.type === 'p' && p.lead.startsWith(b.text.replace(/…$/, '').slice(0, 60))));
+const aboutTitle = p.type === 'cycle' ? 'τον κύκλο' : p.type === 'session' ? 'τη συνεδρία' : 'το πρόγραμμα';
+const paymentStep =
+  p.price === 'request'
+    ? 'Συμπλήρωσε τα στοιχεία σου. Θα επικοινωνήσουμε μαζί σου για την τιμή και τον τρόπο πληρωμής.'
+    : p.payment === 'online'
+      ? 'Διάλεξε ημέρα και ώρα, συμπλήρωσε τα στοιχεία σου και πλήρωσε online με ασφάλεια.'
+      : p.payment === 'package'
+        ? 'Διάλεξε ημέρα και ώρα για την πρώτη συνάντηση και ολοκλήρωσε την κράτηση του κύκλου.'
+        : p.payment === 'in-person'
+          ? 'Διάλεξε ημέρα και ώρα και συμπλήρωσε τα στοιχεία σου. Η πληρωμή γίνεται στο κέντρο.'
+          : 'Συμπλήρωσε τα στοιχεία σου και πλήρωσε με ασφάλεια.';
+
+
+const facts: { icon: IconName; label: string; value: string | null; pending?: boolean }[] = [
+  { icon: 'calendar', label: p.onDemand ? 'Πότε' : 'Έναρξη', value: p.onDemand ? 'Με ραντεβού, όποτε σε βολεύει' : date },
+  { icon: 'clock', label: 'Διάρκεια', value: [hoursLabel(p), p.hoursNote].filter(Boolean).join(' · ') || null, pending: p.hoursPending },
+  { icon: p.mode === 'in-person' ? 'map-pin' : 'monitor', label: 'Τρόπος', value: p.mode ? modeLabel[p.mode] : null },
+  ...(p.groupSize ? [{ icon: 'users' as const, label: 'Ομάδα', value: p.groupSize }] : []),
+  ...(p.certificate ? [{ icon: 'award' as const, label: 'Βεβαίωση', value: 'Βεβαίωση παρακολούθησης' }] : []),
+  ...(p.followUp ? [{ icon: 'refresh-cw' as const, label: 'Συνέχεια', value: p.followUp }] : []),
+  { icon: 'tag', label: p.type === 'cycle' ? 'Τιμή κύκλου' : 'Τιμή', value: price },
+];
+
+const related = programs
+  .filter((x) => x.slug !== p.slug && x.pillars.some((id) => p.pillars.includes(id)))
+  .slice(0, 3);
+const faq = [...(p.faq ?? []).map((f) => ({ q: f.q, a: `<p>${f.a}</p>` })), ...bookingFaq];
+---
+<Layout title={p.title}>
+  <!-- Breadcrumb -->
+  <nav aria-label="Διαδρομή" class="container-x pt-8">
+    <ol class="t-small flex flex-wrap items-center gap-2 text-ink-muted">
+      <li><a href="/" class="hover:text-pink-deep">Αρχική</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href="/programmata/" class="hover:text-pink-deep">Προγράμματα</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={pillar.href} class="hover:text-pink-deep" aria-current="false">{pillar.title}</a></li>
+    </ol>
+  </nav>
+
+  <!-- Hero -->
+  <section class="pb-14 pt-8 lg:pb-20 lg:pt-12" aria-labelledby="program-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12 lg:gap-14">
+      <div class="lg:col-span-7">
+        <p class="t-eyebrow">{p.eyebrow}</p>
+        <h1 id="program-title" class="t-h1 mt-5">{p.headline ?? p.title}</h1>
+        <p class="t-lead mt-6 !max-w-[58ch] text-ink">{p.lead}</p>
+        {p.forWhom && <p class="mt-5 inline-flex items-start gap-2 text-[0.9375rem] font-medium text-plum"><Icon name="user" size={18} class="mt-[3px] shrink-0" />{p.forWhom}</p>}
+
+        <div class="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center" data-sticky-anchor>
+          <a href={bookingHref} class="btn btn-primary" rel="noopener">{cta} <Icon name="arrow-right" class="nudge" /></a>
+          <a href={site.phoneHref} class="link-arrow text-[0.9375rem]"><Icon name="phone" /><span>Έχεις ερώτηση; {site.phone}</span></a>
+        </div>
+        <PrebookNote class="mt-4" />
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="media aspect-[4/3] rounded-[var(--radius-lg)] shadow-md">
+          <img src={p.image} alt={p.imageAlt} width="693" height="340" class="img-cover" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Facts row -->
+    <div class="container-x mt-12 lg:mt-16">
+      <dl class="scroll-x -mx-5 gap-3 px-5 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-0 md:overflow-visible md:rounded-[var(--radius-md)] md:border md:border-line md:bg-white md:px-0 md:pb-0">
+        {facts.map((f) => (
+          <div class="card min-w-[180px] flex-none p-5 md:rounded-none md:border-0 md:border-b md:border-r md:border-line md:shadow-none md:[&:nth-child(4n)]:border-r-0">
+            <dt class="t-small flex items-center gap-2 text-ink-muted"><Icon name={f.icon} size={18} class="text-plum" />{f.label}</dt>
+            <dd class="t-num mt-2 font-semibold text-plum">
+              {f.value ?? <Pending />}
+              {f.value && f.pending && <Pending class="ml-1" />}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- About (imported from Prebook) -->
+  {aboutBlocks.length > 0 && (
+    <section class="section bg-white" aria-labelledby="about-title">
+      <div class="container-x grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <p class="t-eyebrow reveal">Σχετικά</p>
+          <h2 id="about-title" class="t-h2 reveal mt-4">Γνώρισε <em>{aboutTitle}</em></h2>
+        </div>
+        <div class="reveal prose-body max-w-[66ch] text-[1.0625rem] text-ink lg:col-span-8">
+          {aboutBlocks.map((b) =>
+            b.type === 'ul'
+              ? <ul class="list-check">{b.items.map((it) => <li><Icon name="check" /><span>{it}</span></li>)}</ul>
+              : b.type === 'h'
+                ? <h3 class="t-card-title">{b.text}</h3>
+                : <p>{b.text}</p>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Outcomes -->
+  {p.outcomes && (
+    <section class="section bg-white" aria-labelledby="outcomes-title">
+      <div class="container-x grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="t-eyebrow reveal">Τι κερδίζεις</p>
+          <h2 id="outcomes-title" class="t-h2 reveal mt-4">Μετά από αυτό το πρόγραμμα <em>θα μπορείς να:</em></h2>
+        </div>
+        <ul class="list-check reveal text-[1.0625rem] lg:col-span-7">
+          {p.outcomes.map((o) => <li><Icon name="circle-check" /><span>{o}</span></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Curriculum -->
+  {p.modules && (
+    <section class="section" aria-labelledby="modules-title">
+      <div class="container-x grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="t-eyebrow reveal">Το πρόγραμμα</p>
+          <h2 id="modules-title" class="t-h2 reveal mt-4">Βήμα <em>βήμα</em></h2>
+          {p.schedule && <p class="reveal mt-5 text-ink-muted">{p.schedule}{hoursLabel(p) && <> · συνολικά {hoursLabel(p)}</>}</p>}
+        </div>
+        <ol class="reveal lg:col-span-7" data-stagger>
+          {p.modules.map((m, i) => (
+            <li class="relative grid grid-cols-[48px_1fr] gap-5 border-b border-line py-7 first:pt-0 last:border-0">
+              <span class="t-num grid h-12 w-12 place-items-center rounded-full border border-gold/50 font-serif text-lg text-gold-text">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                {m.meta && <p class="t-small font-semibold text-pink-deep">{m.meta}</p>}
+                <h3 class="t-card-title mt-1">{m.title}</h3>
+                <p class="mt-2 text-ink">{m.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <!-- Educator -->
+  {educator && (
+    <section class="section bg-lilac-50" aria-labelledby="educator-title">
+      <div class="container-x grid items-center gap-10 lg:grid-cols-12 lg:gap-16">
+        <div class="reveal lg:col-span-4">
+          <div class="arch mx-auto max-w-[320px]">
+            {educator.photo ? <img src={educator.photo} alt="" width="800" height="800" loading="lazy" decoding="async" class="img-cover aspect-[4/5]" /> : <div class="monogram"><span aria-hidden="true">{educator.initials}</span></div>}
+          </div>
+        </div>
+        <div class="reveal lg:col-span-8">
+          <p class="t-eyebrow">{educator.label}</p>
+          <h2 id="educator-title" class="t-h2 mt-4">{educator.name}</h2>
+          <p class="mt-3 font-medium text-plum">{educator.role}</p>
+          <div class="prose-body mt-6 max-w-[62ch] text-ink">{educator.bio.map((b) => <p>{b}</p>)}</div>
+          <a href={`/ekpaideftes/${educator.slug}/`} class="link-arrow mt-8"><span>Προφίλ και όλα τα προγράμματα</span><Icon name="arrow-right" /></a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Qualifier -->
+  {(p.qualifierYes || p.qualifierNo) && (
+    <section class="section" aria-labelledby="qualifier-title">
+      <div class="container-x">
+        <h2 id="qualifier-title" class="sr-only">Για ποιον είναι</h2>
+        <div class="grid gap-6 lg:grid-cols-2">
+          {p.qualifierYes && (
+            <div class="card reveal p-8 lg:p-10">
+              <h3 class="t-h3">Είναι για σένα <em class="accent">αν…</em></h3>
+              <ul class="list-check mt-7">{p.qualifierYes.map((q) => <li><Icon name="check" /><span>{q}</span></li>)}</ul>
+            </div>
+          )}
+          {p.qualifierNo && (
+            <div class="reveal rounded-[var(--radius-md)] border border-dashed border-line p-8 lg:p-10">
+              <h3 class="t-h3 !text-ink">Ίσως δεν είναι για σένα αν…</h3>
+              <ul class="mt-7 space-y-4">
+                {p.qualifierNo.map((q) => <li class="flex items-start gap-3 text-ink"><Icon name="minus" size={20} class="mt-1 shrink-0 text-ink-muted" /><span>{q}</span></li>)}
+              </ul>
+              <p class="t-small mt-6 text-ink-muted">Αναζητάς υποστήριξη για τον εαυτό σου; <a href={site.parent.services} class="link" rel="noopener">Δες τις θεραπευτικές υπηρεσίες</a></p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {p.note && (
+    <div class="container-x"><p class="t-small mx-auto max-w-3xl rounded-[var(--radius-sm)] bg-lilac-50 px-5 py-4 text-ink"><Icon name="info" size={16} class="mr-2 inline align-[-3px] text-plum" />{p.note}</p></div>
+  )}
+
+  <!-- How booking works -->
+  <section class="section" aria-labelledby="howto-title">
+    <div class="container-x">
+      <p class="t-eyebrow reveal">Εγγραφή</p>
+      <h2 id="howto-title" class="t-h2 reveal mt-4">{p.onDemand ? <>Πώς κλείνεις <em>ραντεβού</em></> : <>Πώς κάνεις <em>εγγραφή</em></>}</h2>
+      <ol class="mt-12 grid gap-6 md:grid-cols-3" data-stagger>
+        {[
+          [`Πάτα «${cta}».`, 'Ανοίγει η σελίδα στο Prebook, την πλατφόρμα κρατήσεων του Metamorphosis Center.'],
+          ['Ολοκλήρωσε την κράτηση.', paymentStep],
+          ['Λάβε επιβεβαίωση.', p.onDemand ? 'Θα σου έρθει email επιβεβαίωσης με την ημέρα και την ώρα του ραντεβού σου.' : p.mode === 'online-live' ? 'Θα σου έρθει email επιβεβαίωσης και, πριν από την έναρξη, ο σύνδεσμος και το πρόγραμμα.' : 'Θα σου έρθει email με όλες τις λεπτομέρειες, και υπενθύμιση πριν την έναρξη.'],
+        ].map(([t, d], i) => (
+          <li class="card reveal p-7">
+            <span class="t-num font-serif text-4xl text-gold">{i + 1}</span>
+            <p class="t-card-title mt-4">{t}</p>
+            <p class="mt-2 text-ink">{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section !pt-0" aria-labelledby="pfaq-title">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <p class="t-eyebrow reveal">Ερωτήσεις</p>
+        <h2 id="pfaq-title" class="t-h2 reveal mt-4">Ό,τι χρειάζεται να <em>ξέρεις</em></h2>
+      </div>
+      <div class="reveal lg:col-span-8"><Accordion id="program-faq" items={faq} /></div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="section bg-plum text-ecru" aria-labelledby="pcta-title">
+    <div class="container-x flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+      <div class="reveal max-w-2xl">
+        <h2 id="pcta-title" class="t-h2 !text-ecru">{p.onDemand ? <>Κλείσε το πρώτο σου <em class="!text-pink-soft">ραντεβού.</em></> : <>{p.groupSize ? 'Οι θέσεις κλείνουν με σειρά ' : 'Κράτησε τη θέση σου '}<em class="!text-pink-soft">{p.groupSize ? 'προτεραιότητας.' : 'σήμερα.'}</em></>}</h2>
+        {p.groupSize && <p class="t-lead mt-4 text-lilac">{p.groupSize} ανά ομάδα. Δήλωσε έγκαιρα συμμετοχή.</p>}
+      </div>
+      <div class="reveal shrink-0">
+        <a href={bookingHref} class="btn btn-light" rel="noopener">{cta} <Icon name="arrow-right" class="nudge" /></a>
+        <PrebookNote tone="inverse" class="mt-4 max-w-[340px]" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Related -->
+  {related.length > 0 && (
+    <section class="section" aria-labelledby="related-title">
+      <div class="container-x">
+        <h2 id="related-title" class="t-h2 reveal">Μπορεί να σε ενδιαφέρει <em>επίσης</em></h2>
+        <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-stagger>
+          {related.map((r) => <ProgramCard program={r} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {site.showPending && p.pending && (
+    <aside class="container-x pb-16" aria-label="Στοιχεία προς επιβεβαίωση">
+      <div class="rounded-[var(--radius-md)] border border-dashed border-gold p-6">
+        <p class="t-small font-semibold text-gold-text">Για τον πελάτη: στοιχεία προς επιβεβαίωση σε αυτή τη σελίδα</p>
+        <ul class="t-small mt-2 list-disc pl-5 text-ink">{p.pending.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </aside>
+  )}
+
+  <StickyCta
+    slot="after"
+    price={p.price === 'request' ? null : price}
+    priceLabel={p.type === 'cycle' ? 'Τιμή κύκλου' : 'Τιμή'}
+    fallback={p.onDemand ? { label: 'Με ραντεβού', value: p.hoursNote ?? 'Online ή δια ζώσης' } : undefined}
+    href={bookingHref}
+    label={cta}
+  />
+</Layout>

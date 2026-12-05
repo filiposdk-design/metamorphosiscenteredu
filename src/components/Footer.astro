@@ -1,0 +1,90 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site } from '../lib/site';
+import { pillars } from '../data/pillars';
+
+const year = new Date().getFullYear();
+const cols = [
+  {
+    title: 'Εκπαίδευση',
+    links: [
+      { href: '/programmata/', label: 'Όλα τα προγράμματα' },
+      ...pillars.filter((p) => p.id !== 'library').map((p) => ({ href: p.href, label: p.title })),
+    ],
+  },
+  {
+    title: 'Πλατφόρμα',
+    links: [
+      { href: '/imerologio/', label: 'Ημερολόγιο' },
+      { href: '/vivliothiki/', label: 'Βιβλιοθήκη' },
+      { href: '/ekpaideftes/', label: 'Εκπαιδευτές' },
+      { href: '/gine-ekpaideftis/', label: 'Γίνε Εκπαιδευτής' },
+      { href: site.prebook.base, label: 'Σύνδεση', external: true },
+    ],
+  },
+  {
+    title: 'Metamorphosis Center',
+    links: [
+      { href: '/filosofia/', label: 'Η φιλοσοφία μας' },
+      { href: site.parent.services, label: 'Θεραπευτικές υπηρεσίες', external: true },
+      { href: site.parent.therapists, label: 'Οι θεραπευτές μας', external: true },
+      { href: site.parent.podcast, label: 'Podcast', external: true },
+    ],
+  },
+];
+---
+<footer class="bg-pink-deep text-ecru">
+  <div class="container-x pt-20 pb-10">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" aria-label="Metamorphosis Center Education, αρχική σελίδα"><Logo variant="stacked" tone="inverse" class="!items-start !text-left" /></a>
+        <p class="mt-8 font-serif text-2xl leading-snug">Η γνώση μεταμορφώνει τη ζωή.</p>
+        <p class="mt-2 text-[0.9375rem] text-pink-50">Μαθαίνουμε. Εξελισσόμαστε. Μεταμορφωνόμαστε.</p>
+      </div>
+
+      <div class="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4">
+        {cols.map((c) => (
+          <div>
+            <p class="text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-pink-50">{c.title}</p>
+            <ul class="mt-5 space-y-3 text-[0.9375rem]">
+              {c.links.map((l) => (
+                <li>
+                  <a href={l.href} class="inline-flex items-center gap-1 hover:underline hover:underline-offset-4" rel={'external' in l && l.external ? 'noopener' : undefined}>
+                    {l.label}{'external' in l && l.external && <Icon name="arrow-up-right" size={14} />}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div>
+          <p class="text-[0.8125rem] font-semibold uppercase tracking-[0.14em] text-pink-50">Επικοινωνία</p>
+          <ul class="mt-5 space-y-3 text-[0.9375rem]">
+            <li><a href={site.phoneHref} class="t-num inline-flex items-center gap-2 hover:underline hover:underline-offset-4"><Icon name="phone" size={16} />{site.phone}</a></li>
+            <li><a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 break-all hover:underline hover:underline-offset-4"><Icon name="mail" size={16} />{site.email}</a></li>
+            <li class="inline-flex items-start gap-2"><Icon name="map-pin" size={16} class="mt-1" /><span>Κοζάνη · Online σε όλη την Ελλάδα</span></li>
+          </ul>
+          <div class="mt-6 flex gap-4 text-[0.9375rem]">
+            <a href={site.social.facebook} rel="noopener" class="underline-offset-4 hover:underline">Facebook</a>
+            <a href={site.social.linkedin} rel="noopener" class="underline-offset-4 hover:underline">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="mt-16 border-0 border-t border-white/20" />
+
+    <div class="mt-8 flex flex-col gap-4 text-[0.8125rem] text-pink-50 lg:flex-row lg:items-start lg:justify-between">
+      <p>© {year} METAMORPHOSIS CENTER Ε.Ε.</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a href={site.parent.terms} rel="noopener" class="hover:text-ecru hover:underline hover:underline-offset-4">Όροι χρήσης</a></li>
+        <li><a href={site.parent.privacy} rel="noopener" class="hover:text-ecru hover:underline hover:underline-offset-4">Πολιτική απορρήτου</a></li>
+        <li><a href={site.parent.orders} rel="noopener" class="hover:text-ecru hover:underline hover:underline-offset-4">Πολιτική παραγγελιών</a></li>
+      </ul>
+    </div>
+    <p class="mt-6 max-w-[80ch] text-[0.8125rem] leading-relaxed text-pink-50">
+      Τα εκπαιδευτικά προγράμματα και το υλικό έχουν εκπαιδευτικό χαρακτήρα και δεν υποκαθιστούν την ψυχοθεραπεία ή την ιατρική φροντίδα.
+    </p>
+  </div>
+</footer>

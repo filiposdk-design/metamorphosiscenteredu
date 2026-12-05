@@ -1,0 +1,32 @@
+---
+// Approved mortarboard mark (paths from logo-approved.svg) + live wordmark in the brand typeface.
+interface Props {
+  variant?: 'horizontal' | 'stacked';
+  tone?: 'default' | 'inverse';
+  class?: string;
+}
+const { variant = 'horizontal', tone = 'default', class: className } = Astro.props;
+const capFill = tone === 'inverse' ? '#FAF7F4' : '#53405D';
+const tassel = tone === 'inverse' ? '#D9A3B5' : '#9A7436';
+const nameColor = tone === 'inverse' ? 'text-ecru' : 'text-plum';
+const eduColor = tone === 'inverse' ? 'text-pink-soft' : 'text-gold';
+---
+<span class:list={['inline-flex items-center', variant === 'stacked' ? 'flex-col gap-3 text-center' : 'gap-3', className]}>
+  <svg
+    viewBox="410 20 380 250"
+    class:list={[variant === 'stacked' ? 'h-14 w-auto' : 'h-9 w-auto lg:h-10']}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g fill={capFill}>
+      <path d="M600 25 780 100 600 175 420 100Z" />
+      <path d="M494 137 600 181 706 137V203Q600 256 494 203Z" />
+    </g>
+    <path d="M766 105v96" stroke={tassel} stroke-width="8" fill="none" />
+    <circle cx="766" cy="206" r="10" fill={tassel} />
+  </svg>
+  <span class="flex flex-col leading-none">
+    <span class:list={['font-sans font-medium tracking-[0.01em]', nameColor, variant === 'stacked' ? 'text-xl' : 'text-[0.98rem] lg:text-[1.05rem]']}>Metamorphosis Center</span>
+    <span class:list={['font-sans font-bold uppercase', eduColor, variant === 'stacked' ? 'mt-2 text-sm tracking-[0.32em]' : 'mt-1.5 text-[0.66rem] tracking-[0.34em]']}>Education</span>
+  </span>
+</span>

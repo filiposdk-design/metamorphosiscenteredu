@@ -1,0 +1,278 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProgramRow from '../components/ProgramRow.astro';
+import LibraryCard from '../components/LibraryCard.astro';
+import EducatorCard from '../components/EducatorCard.astro';
+import MethodSection from '../components/MethodSection.astro';
+import FounderNote from '../components/FounderNote.astro';
+import Testimonials from '../components/Testimonials.astro';
+import BecomeEducatorBand from '../components/BecomeEducatorBand.astro';
+import Newsletter from '../components/Newsletter.astro';
+import Accordion from '../components/Accordion.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { pillars } from '../data/pillars';
+import { programs, upcomingPrograms, programHref } from '../data/programs';
+import { library } from '../data/library';
+import { educators } from '../data/educators';
+import { programDateLabel, hoursLabel, plural } from '../lib/format';
+import { site } from '../lib/site';
+import { homeFaq } from '../data/faq';
+
+const upcoming = upcomingPrograms();
+const next = upcoming[0];
+const countFor = (id: string) => (id === 'library' ? library.length : programs.filter((p) => p.pillars.includes(id as never)).length);
+const [featuredPillar, ...otherPillars] = pillars;
+const featuredEducators = educators.filter((e) => e.featured);
+const pillarIcon = { professional: 'briefcase', seminars: 'presentation', online: 'monitor', personal: 'sprout', library: 'library' } as const;
+---
+<Layout>
+  <!-- ═════════ HERO ═════════ -->
+  <section class="relative overflow-hidden pb-16 pt-10 lg:pb-24 lg:pt-16" aria-labelledby="hero-title">
+    <div class="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-6 xl:col-span-6">
+        <p class="t-eyebrow">Μετα-Μόρφωση · Εκπαίδευση & Εξέλιξη</p>
+        <h1 id="hero-title" class="t-display mt-5 max-w-[13ch]">Η γνώση <em>μεταμορφώνει</em> τη ζωή.</h1>
+        <p class="t-lead mt-7 !max-w-[54ch] text-ink">
+          Σεμινάρια, online εκπαιδεύσεις και ψηφιακό υλικό από ψυχολόγους, πανεπιστημιακούς και θεραπευτές που εφαρμόζουν καθημερινά όσα διδάσκουν. Για επαγγελματίες που θέλουν εξειδίκευση με πρακτική εφαρμογή, και για όσους θέλουν να γνωρίσουν καλύτερα τον εαυτό τους.
+        </p>
+
+        <p class="t-small mt-9 font-semibold text-plum" id="paths-label">Από πού θέλεις να ξεκινήσεις;</p>
+        <div class="mt-3 grid max-w-[520px] gap-3" role="group" aria-labelledby="paths-label">
+          <a href="/programmata/?pylonas=epaggelmatiki-epimorfosi" class="card card-hover group flex items-center gap-4 p-4 pr-5 hover:!border-pink-deep">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-pink-50 text-pink-deep"><Icon name="briefcase" /></span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold leading-snug text-plum group-hover:text-pink-deep">Είμαι επαγγελματίας</span>
+              <span class="t-small block text-ink-muted">Επιμόρφωση με βεβαίωση παρακολούθησης</span>
+            </span>
+            <Icon name="arrow-right" size={18} class="shrink-0 text-pink-deep transition-transform group-hover:translate-x-1" />
+          </a>
+          <a href="/programmata/?pylonas=prosopiki-anaptyxi" class="card card-hover group flex items-center gap-4 p-4 pr-5 hover:!border-pink-deep">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lilac-50 text-plum"><Icon name="sprout" /></span>
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold leading-snug text-plum group-hover:text-pink-deep">Για την προσωπική μου εξέλιξη</span>
+              <span class="t-small block text-ink-muted">Σεμινάρια, online μαθήματα, e-books</span>
+            </span>
+            <Icon name="arrow-right" size={18} class="shrink-0 text-pink-deep transition-transform group-hover:translate-x-1" />
+          </a>
+        </div>
+        <a href="/imerologio/" class="link-arrow mt-6 text-[0.9375rem]"><span>ή δες όλο το ημερολόγιο</span><Icon name="arrow-right" /></a>
+      </div>
+
+      <div class="relative lg:col-span-6 lg:pl-6">
+        <div class="relative">
+          <div class="media aspect-[4/3.4] rounded-[var(--radius-lg)] shadow-md lg:aspect-[4/4.2]">
+            <img src="/images/placeholder/hero-workshop.webp" alt="Εισηγήτρια συζητά με μικρή ομάδα συμμετεχόντων σε βιωματικό σεμινάριο" width="560" height="340" class="img-cover object-[30%_center]" fetchpriority="high" decoding="async" />
+          </div>
+          <div class="media absolute -right-2 -top-8 hidden aspect-square w-36 rounded-[var(--radius-md)] border-4 border-ecru shadow-md sm:block lg:-right-6 lg:w-44">
+            <img src="/images/placeholder/hero-online.webp" alt="" width="560" height="340" class="img-cover object-[70%_center]" decoding="async" />
+          </div>
+
+          {next && (
+            <a href={programHref(next)} class="card group relative mx-3 -mt-12 block p-5 shadow-lg transition-transform hover:-translate-y-0.5 sm:absolute sm:-bottom-10 sm:-left-6 sm:mx-0 sm:mt-0 sm:max-w-[360px] lg:-left-10" data-end={next.endDate}>
+              <p class="t-eyebrow !text-[0.6875rem]">Επόμενη εκπαίδευση</p>
+              <p class="t-card-title mt-2 group-hover:text-pink-deep">{next.title}</p>
+              <p class="t-small mt-2 text-ink-muted">
+                {programDateLabel(next)}{next.schedule && <> · {next.schedule.replace(' Σαββατοκύριακου', '')}</>}
+              </p>
+              <div class="mt-4 flex items-center justify-between gap-3">
+                {next.groupSize && <p class="t-small inline-flex items-center gap-1.5 font-semibold text-pink-deep"><Icon name="users" size={16} />{next.groupSize} ανά ομάδα</p>}
+                <span class="link-arrow shrink-0 whitespace-nowrap text-[0.9375rem]"><span>Δες το</span><Icon name="arrow-right" /></span>
+              </div>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ AUTHORITY STRIP ═════════ -->
+  <section aria-label="Γιατί να μας εμπιστευτείς" class="mt-4 border-y sm:mt-12 border-line bg-white/60">
+    <ul class="container-x grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <li class="flex items-center gap-4 py-5 lg:px-6 lg:first:pl-0"><Icon name="graduation-cap" size={24} class="shrink-0 text-plum" /><span class="text-[0.9375rem] font-semibold leading-snug text-plum">Εισηγητές με πανεπιστημιακή και κλινική εμπειρία</span></li>
+      <li class="flex items-center gap-4 py-5 lg:px-6"><Icon name="users" size={24} class="shrink-0 text-plum" /><span class="text-[0.9375rem] font-semibold leading-snug text-plum">Τμήματα έως 15 ατόμων</span></li>
+      <li class="flex items-center gap-4 py-5 lg:px-6"><Icon name="award" size={24} class="shrink-0 text-plum" /><span class="text-[0.9375rem] font-semibold leading-snug text-plum">Βεβαίωση παρακολούθησης <span class="block text-[0.8125rem] font-normal text-ink-muted">όπου προβλέπεται</span></span></li>
+      <li class="flex items-center gap-4 py-5 lg:px-6 lg:last:pr-0"><Icon name="map-pin" size={24} class="shrink-0 text-plum" /><span class="text-[0.9375rem] font-semibold leading-snug text-plum">Δια ζώσης στην Κοζάνη & online σε όλη την Ελλάδα</span></li>
+    </ul>
+  </section>
+
+  <!-- ═════════ PATHWAYS (BENTO) ═════════ -->
+  <section class="section" aria-labelledby="pillars-title">
+    <div class="container-x">
+      <SectionHeading id="pillars-title" eyebrow="Οι πυλώνες μας" title="Επίλεξε τον δικό σου <em>δρόμο μάθησης</em>" intro="Πέντε δρόμοι, μία φιλοσοφία: η γνώση έχει αξία όταν γίνεται πράξη." class="reveal" />
+
+      <div class="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3 lg:grid-rows-2" data-stagger>
+        <article class="card card-hover reveal group relative flex flex-col overflow-hidden lg:row-span-2">
+          <div class="media aspect-[16/10] flex-1 rounded-none lg:aspect-auto lg:min-h-[300px]">
+            <img src={featuredPillar.image} alt="" width="681" height="334" loading="lazy" class="img-cover" />
+          </div>
+          <div class="p-6 lg:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <p class="t-small text-ink-muted">{featuredPillar.english}</p>
+              <p class="t-small whitespace-nowrap font-semibold text-pink-deep">{countFor(featuredPillar.id) ? plural(countFor(featuredPillar.id), featuredPillar.counterNoun) : 'Σύντομα κοντά σου'}</p>
+            </div>
+            <h3 class="t-h3 mt-2 !text-[1.75rem]"><a href={featuredPillar.href} class="stretched">{featuredPillar.title}</a></h3>
+            <p class="mt-3 max-w-[48ch] text-ink">{featuredPillar.line}</p>
+            <span class="link-arrow mt-5" aria-hidden="true"><span>Εξερεύνησε</span><Icon name="arrow-right" /></span>
+          </div>
+        </article>
+
+        {otherPillars.map((p) => (
+          <article class="card card-hover reveal group relative flex overflow-hidden">
+            <div class="flex flex-1 flex-col p-6 lg:p-7">
+              <div class="flex items-start justify-between gap-4">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lilac-50 text-plum transition-colors group-hover:bg-pink-50 group-hover:text-pink-deep"><Icon name={pillarIcon[p.id]} /></span>
+                <p class="t-small whitespace-nowrap font-semibold text-pink-deep">{countFor(p.id) ? plural(countFor(p.id), p.counterNoun) : 'Σύντομα κοντά σου'}</p>
+              </div>
+              <p class="t-small mt-5 text-ink-muted">{p.english}</p>
+              <h3 class="t-card-title mt-1"><a href={p.href} class="stretched">{p.title}</a></h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink">{p.line}</p>
+              <span class="link-arrow mt-auto pt-4 text-[0.9375rem]" aria-hidden="true"><span>Εξερεύνησε</span><Icon name="arrow-right" /></span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ UPCOMING ═════════ -->
+  <section class="section !pt-0" aria-labelledby="upcoming-title">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-28">
+          <SectionHeading id="upcoming-title" eyebrow="Ημερολόγιο" title="Οι επόμενες <em>εκπαιδεύσεις</em>" class="reveal" />
+          <p class="reveal mt-5 max-w-[38ch] text-ink-muted">Οι θέσεις είναι περιορισμένες και οι εγγραφές γίνονται με σειρά προτεραιότητας.</p>
+          <a href="/imerologio/" class="link-arrow reveal mt-8"><span>Όλο το ημερολόγιο</span><Icon name="arrow-right" /></a>
+        </div>
+      </div>
+      <div class="lg:col-span-8" data-if-empty="[data-list]">
+        <ul data-list>
+          {upcoming.slice(0, 4).map((p) => <ProgramRow program={p} />)}
+        </ul>
+        <div data-empty-state hidden={upcoming.length > 0} class="card p-8 text-center">
+          <p class="t-h4">Ετοιμάζουμε τις επόμενες εκπαιδεύσεις.</p>
+          <p class="mt-2 text-ink-muted">Γράψου στο newsletter και μάθε πρώτος/η τις ημερομηνίες.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ PROBLEM ═════════ -->
+  <section class="section bg-lilac" aria-labelledby="problem-title">
+    <div class="container-x">
+      <div class="reveal max-w-4xl">
+        <p class="t-eyebrow !text-plum">Γιατί υπάρχουμε</p>
+        <h2 id="problem-title" class="t-h2 mt-4">Τα περισσότερα σεμινάρια τελειώνουν εκεί που θα έπρεπε <em>να αρχίζουν.</em></h2>
+      </div>
+      <div class="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div class="reveal prose-body text-[1.0625rem] text-ink lg:text-[1.125rem]">
+          <p>Ένα ακόμη πιστοποιητικό στον φάκελο. Σημειώσεις που δεν ξανάνοιξες. Μια τεχνική που ακουγόταν πειστική στην αίθουσα, αλλά τη Δευτέρα, μπροστά σε έναν πραγματικό άνθρωπο, δεν ήξερες από πού να ξεκινήσεις.</p>
+          <p>Το ίδιο ισχύει και για την προσωπική εξέλιξη: βιβλία, βίντεο, συμβουλές. Πολλή πληροφορία, λίγη αλλαγή.</p>
+        </div>
+        <ul class="reveal space-y-6">
+          {[
+            ['Θεωρία χωρίς εφαρμογή.', 'Διαφάνειες, ορισμοί, και καθόλου εξάσκηση.'],
+            ['Αίθουσες εκατό ατόμων.', 'Καμία ερώτηση δεν φτάνει ποτέ στον εισηγητή.'],
+            ['Καμία συνέχεια.', 'Μετά την τελευταία διάλεξη, είσαι μόνος/η σου.'],
+          ].map(([t, d]) => (
+            <li class="flex gap-4 border-b border-plum/15 pb-6 last:border-0">
+              <span class="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/70 text-pink-deep"><Icon name="minus" size={16} strokeWidth={2} /></span>
+              <p class="text-ink"><strong class="font-semibold text-plum">{t}</strong> {d}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="reveal mt-14 max-w-4xl border-l-2 border-pink-deep pl-6 font-serif text-[1.375rem] leading-snug text-plum lg:text-[1.625rem]">
+        Στο Metamorphosis Center Education η γνώση συναντά την εμπειρία. <span class="text-ink">Οι εκπαιδεύσεις μας σχεδιάζονται μέσα σε ένα εν λειτουργία κέντρο ψυχικής υγείας, από ανθρώπους που εφαρμόζουν καθημερινά αυτό που διδάσκουν.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ═════════ METHOD ═════════ -->
+  <MethodSection />
+
+  <!-- ═════════ LIBRARY ═════════ -->
+  <section class="section !pt-0" aria-labelledby="library-title">
+    <div class="container-x">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHeading id="library-title" eyebrow="Ψηφιακή Βιβλιοθήκη" title="Γνώση που παίρνεις <em>μαζί σου</em>" intro="E-books, οδηγοί και πρακτικά εργαλεία. Τα αγοράζεις μία φορά, τα έχεις για πάντα." class="reveal" />
+        <a href="/vivliothiki/" class="link-arrow reveal shrink-0 lg:pb-2"><span>Όλη η βιβλιοθήκη</span><Icon name="arrow-right" /></a>
+      </div>
+      <div class="mt-14 grid gap-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10" data-stagger>
+        {library.slice(0, 3).map((item) => <LibraryCard item={item} />)}
+      </div>
+      <p class="t-small reveal mt-12 inline-flex items-center gap-2 text-ink-muted"><Icon name="mail" size={16} />PDF στο email σου · Χωρίς αποστολή, χωρίς αναμονή</p>
+    </div>
+  </section>
+
+  <!-- ═════════ EDUCATORS ═════════ -->
+  <section class="section !pt-0" aria-labelledby="educators-title">
+    <div class="container-x">
+      <hr class="hairline-gold mb-[var(--section-y)]" />
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHeading id="educators-title" eyebrow="Οι εκπαιδευτές μας" title="Μαθαίνεις από ανθρώπους που το <em>κάνουν πράξη</em>" intro="Ψυχολόγοι, θεραπευτές και πανεπιστημιακοί, επιλεγμένοι για τη γνώση τους και για τον τρόπο που τη μοιράζονται." class="reveal" />
+        <a href="/ekpaideftes/" class="link-arrow reveal shrink-0 lg:pb-2"><span>Γνώρισε όλους τους εκπαιδευτές</span><Icon name="arrow-right" /></a>
+      </div>
+      <div class="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8" data-stagger>
+        {featuredEducators.map((e) => <EducatorCard educator={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ FOUNDER ═════════ -->
+  <FounderNote />
+
+  <!-- ═════════ TESTIMONIALS ═════════ -->
+  <Testimonials />
+
+  <!-- ═════════ FOR PROFESSIONALS (dark) ═════════ -->
+  <section class="section bg-night text-ecru" aria-labelledby="pro-title">
+    <div class="container-x grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div class="reveal lg:col-span-5">
+        <p class="t-eyebrow !text-gold-light">Για επαγγελματίες</p>
+        <h2 id="pro-title" class="t-h2 mt-4 !text-ecru">Επιμόρφωση που φέρνεις τη Δευτέρα <em class="!text-pink-soft">στη δουλειά σου.</em></h2>
+        <p class="t-lead mt-6 text-lilac">Για ψυχολόγους, συμβούλους, κοινωνικούς λειτουργούς, νοσηλευτές, φροντιστές και εκπαιδευτικούς που θέλουν περισσότερα από μια παρακολούθηση.</p>
+        <div class="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center">
+          <a href="/programmata/?pylonas=epaggelmatiki-epimorfosi" class="btn btn-light">Δες τα επαγγελματικά προγράμματα <Icon name="arrow-right" class="nudge" /></a>
+        </div>
+        <p class="t-small mt-6 text-lilac">Δομές και φορείς: <a href="/epikoinonia/" class="font-semibold text-ecru underline underline-offset-4 hover:text-pink-soft">ρωτήστε μας για ομαδικές εγγραφές</a>.</p>
+      </div>
+      <ul class="grid gap-px overflow-hidden rounded-[var(--radius-lg)] bg-white/10 sm:grid-cols-2 lg:col-span-7" data-stagger>
+        {[
+          { icon: 'users', t: 'Μικρές ομάδες.', d: 'Έως 15 άτομα, συχνά έως 10, ώστε να δουλέψεις τα δικά σου ερωτήματα.' },
+          { icon: 'clipboard-list', t: 'Πραγματικά περιστατικά.', d: 'Παρουσιάσεις, ανάλυση και συζήτηση, όχι μόνο διαφάνειες.' },
+          { icon: 'calendar-check', t: 'Δομημένο πρόγραμμα.', d: 'Διήμερα Σαββατοκύριακου, που συνδυάζονται με την εργασία σου.' },
+          { icon: 'award', t: 'Βεβαίωση παρακολούθησης.', d: 'Με την ολοκλήρωση του προγράμματος, όπου προβλέπεται.' },
+        ].map((f) => (
+          <li class="reveal bg-night p-7 lg:p-9">
+            <Icon name={f.icon as 'users'} size={28} class="text-gold-light" />
+            <p class="mt-5 text-[1.0625rem] font-semibold text-ecru">{f.t}</p>
+            <p class="mt-2 text-lilac">{f.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═════════ BECOME EDUCATOR ═════════ -->
+  <div class="pt-[var(--section-y)]"><BecomeEducatorBand /></div>
+
+  <!-- ═════════ NEWSLETTER ═════════ -->
+  <div class="pt-[var(--section-y)]"><Newsletter /></div>
+
+  <!-- ═════════ FAQ ═════════ -->
+  <section class="section !pt-0" aria-labelledby="faq-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <SectionHeading id="faq-title" eyebrow="Συχνές ερωτήσεις" title="Πριν κάνεις <em>εγγραφή</em>" class="reveal" />
+        <p class="reveal mt-6 text-ink-muted">Δεν βρήκες την απάντηση; Κάλεσέ μας στο <a href={site.phoneHref} class="link t-num">{site.phone}</a> ή γράψε μας στο <a href={`mailto:${site.email}`} class="link break-all">{site.email}</a>.</p>
+      </div>
+      <div class="reveal lg:col-span-8">
+        <Accordion id="home-faq" items={homeFaq} openFirst />
+      </div>
+    </div>
+  </section>
+
+  <FinalCta />
+</Layout>

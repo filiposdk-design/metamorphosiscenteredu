@@ -1,0 +1,140 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import FormStatus from '../components/FormStatus.astro';
+import { site } from '../lib/site';
+
+const offers = [
+  { icon: 'award', t: 'Ένα αναγνωρίσιμο πλαίσιο.', d: 'Το κύρος ενός κέντρου ψυχικής υγείας με διεπιστημονική ομάδα.' },
+  { icon: 'users', t: 'Προβολή στο σωστό κοινό.', d: 'Επαγγελματίες και ανθρώπους που αναζητούν ήδη εκπαίδευση.' },
+  { icon: 'calendar-check', t: 'Οργάνωση χωρίς φασαρία.', d: 'Κρατήσεις, πληρωμές και επικοινωνία με τους συμμετέχοντες μέσω της πλατφόρμας μας.' },
+  { icon: 'map-pin', t: 'Χώρος στην Κοζάνη ή online.', d: 'Επιλέγεις τον τρόπο που ταιριάζει στο πρόγραμμά σου.' },
+] as const;
+const steps = [
+  ['Αίτηση.', 'Συμπληρώνεις τη φόρμα και μας στέλνεις το βιογραφικό σου.'],
+  ['Γνωριμία.', 'Μιλάμε για την εμπειρία σου και την πρότασή σου.'],
+  ['Έγκριση & προφίλ.', 'Δημιουργούμε το προφίλ σου και τη σελίδα του προγράμματος.'],
+  ['Δημοσίευση.', 'Το πρόγραμμά σου μπαίνει στο ημερολόγιο και ανοίγουν οι εγγραφές.'],
+];
+---
+<Layout title="Γίνε Εκπαιδευτής">
+  <section class="pb-[var(--section-y)] pt-12 lg:pt-16" aria-labelledby="become-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="t-eyebrow">Γίνε Εκπαιδευτής</p>
+        <h1 id="become-title" class="t-h1 mt-5">Μοιράσου τη γνώση σου με ανθρώπους που <em>θέλουν να μάθουν.</em></h1>
+        <p class="t-lead mt-6 !max-w-[60ch] text-ink">Το Metamorphosis Center Education συνεργάζεται με επιστήμονες, θεραπευτές και εξειδικευμένους επαγγελματίες που θέλουν να παρουσιάσουν σεμινάρια, εκπαιδευτικά προγράμματα και ψηφιακό υλικό.</p>
+      </div>
+      <div class="lg:col-span-4 lg:text-right">
+        <a href="#aitisi" class="btn btn-primary">Κάνε αίτηση <Icon name="arrow-right" class="nudge" /></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-white !pt-[var(--section-y)]" aria-labelledby="offer-title">
+    <div class="container-x">
+      <h2 id="offer-title" class="t-h2 reveal">Τι σου <em>προσφέρουμε</em></h2>
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {offers.map((o) => (
+          <li class="reveal border-t border-gold/40 pt-6">
+            <Icon name={o.icon} size={28} class="text-plum" />
+            <p class="t-card-title mt-5">{o.t}</p>
+            <p class="mt-2 text-ink">{o.d}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 id="how-title" class="t-h2 reveal">Πώς <em>λειτουργεί</em></h2>
+        <div class="reveal mt-10">
+          <h3 class="t-h3">Τι ζητάμε</h3>
+          <p class="mt-4 text-ink">Τεκμηριωμένη εκπαίδευση στο αντικείμενό σου, εμπειρία στην πράξη και σεβασμό στους συμμετέχοντες. Ελέγχουμε κάθε πρόγραμμα πριν δημοσιευτεί.</p>
+          <p class="mt-4 text-ink-muted">Οι όροι συνεργασίας συζητούνται στη γνωριμία μας, ανάλογα με το είδος του προγράμματος.</p>
+        </div>
+      </div>
+      <ol class="lg:col-span-7" data-stagger>
+        {steps.map(([t, d], i) => (
+          <li class="reveal grid grid-cols-[56px_1fr] gap-5 border-b border-line py-7 first:pt-0 last:border-0">
+            <span class="t-num grid h-12 w-12 place-items-center rounded-full bg-pink-deep font-serif text-lg text-white">{i + 1}</span>
+            <div><p class="t-card-title">{t}</p><p class="mt-1 text-ink">{d}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="aitisi" class="section bg-lilac-50" aria-labelledby="form-title">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <h2 id="form-title" class="t-h2">Αίτηση <em>συνεργασίας</em></h2>
+        <p class="mt-5 text-ink">Απαντάμε σε κάθε αίτηση. Για ερωτήσεις πριν την αίτηση, κάλεσέ μας στο <a href={site.phoneHref} class="link t-num">{site.phone}</a>.</p>
+      </div>
+      <div class="lg:col-span-8">
+        <form
+          name="aitisi-ekpaidefti"
+          method="POST"
+          action="/"
+          enctype="multipart/form-data"
+          data-netlify="true"
+          netlify-honeypot="bot-field"
+          data-ajax
+          data-hide-on-success
+          data-success="Ευχαριστούμε! Λάβαμε την αίτησή σου και θα επικοινωνήσουμε μαζί σου σύντομα."
+          data-error="Κάτι πήγε στραβά από τη δική μας πλευρά. Δοκίμασε ξανά σε λίγο ή στείλε μας email."
+          class="card grid gap-6 p-6 sm:p-8 lg:p-10"
+        >
+          <input type="hidden" name="form-name" value="aitisi-ekpaidefti" />
+          <p hidden><label>Μην το συμπληρώσεις: <input name="bot-field" /></label></p>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="field"><label for="a-name" class="label">Ονοματεπώνυμο *</label><input id="a-name" name="name" required autocomplete="name" class="input" /></div>
+            <div class="field"><label for="a-email" class="label">Email *</label><input id="a-email" name="email" type="email" required autocomplete="email" inputmode="email" class="input" /></div>
+            <div class="field"><label for="a-phone" class="label">Τηλέφωνο *</label><input id="a-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" class="input" /></div>
+            <div class="field"><label for="a-city" class="label">Πόλη</label><input id="a-city" name="city" autocomplete="address-level2" class="input" /></div>
+          </div>
+          <div class="field">
+            <label for="a-role" class="label">Ειδικότητα / Ιδιότητα *</label>
+            <input id="a-role" name="role" required class="input" placeholder="π.χ. Ψυχολόγος, Κοινωνικός Λειτουργός" />
+          </div>
+          <div class="field">
+            <label for="a-topic" class="label">Τι θα ήθελες να διδάξεις; *</label>
+            <p id="a-topic-hint" class="hint -mt-1">Θέμα, σε ποιους απευθύνεται, διάρκεια</p>
+            <textarea id="a-topic" name="topic" required class="textarea" aria-describedby="a-topic-hint"></textarea>
+          </div>
+          <fieldset class="field">
+            <legend class="label mb-2">Τρόπος παρακολούθησης</legend>
+            <div class="flex flex-wrap gap-x-6 gap-y-3">
+              {['Δια ζώσης', 'Online', 'Και τα δύο'].map((m, i) => (
+                <label class="inline-flex min-h-[44px] items-center gap-3 text-[0.9375rem]">
+                  <input type="radio" name="mode" value={m} checked={i === 2} class="h-5 w-5 accent-pink-deep" />{m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="grid gap-6 sm:grid-cols-2">
+            <div class="field">
+              <label for="a-cv" class="label">Βιογραφικό (PDF, έως 5MB)</label>
+              <input id="a-cv" name="cv" type="file" accept="application/pdf" class="input !py-3 file:mr-4 file:rounded-full file:border-0 file:bg-lilac-50 file:px-4 file:py-2 file:font-semibold file:text-plum" />
+            </div>
+            <div class="field">
+              <label for="a-link" class="label">ή σύνδεσμος προς βιογραφικό / LinkedIn</label>
+              <input id="a-link" name="cv_link" type="url" inputmode="url" class="input" placeholder="https://" />
+            </div>
+          </div>
+          <label class="checkbox">
+            <input id="a-consent" type="checkbox" name="consent" required />
+            <span>Συμφωνώ με την επεξεργασία των στοιχείων μου για την αξιολόγηση της αίτησης, σύμφωνα με την <a href={site.parent.privacy} class="link" rel="noopener">Πολιτική Απορρήτου</a>. *</span>
+          </label>
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <button type="submit" class="btn btn-primary">Υποβολή αίτησης <Icon name="arrow-right" class="nudge" /></button>
+            <p class="t-small text-ink-muted">* Υποχρεωτικά πεδία</p>
+          </div>
+        </form>
+        <FormStatus />
+      </div>
+    </div>
+  </section>
+</Layout>

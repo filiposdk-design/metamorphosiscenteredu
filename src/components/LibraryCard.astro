@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import BookCover from './BookCover.astro';
+import Pending from './Pending.astro';
+import { type LibraryItem, libraryHref } from '../data/library';
+import { formatPrice } from '../lib/format';
+
+interface Props {
+  item: LibraryItem;
+  filterable?: boolean;
+}
+const { item, filterable = false } = Astro.props;
+---
+<article
+  class="card-hover reveal relative flex flex-col"
+  data-library={filterable ? '' : undefined}
+  data-kind={filterable ? item.kind : undefined}
+  data-pro={filterable ? String(item.forProfessionals) : undefined}
+>
+  <BookCover item={item} class="mx-auto w-[78%] max-w-[260px]" />
+  <div class="mt-7 flex flex-1 flex-col">
+    <h3 class="t-card-title">
+      <a href={libraryHref(item)} class="stretched" rel={item.external ? 'noopener' : undefined}>{item.title}</a>
+    </h3>
+    <p class="mt-2 text-[0.9375rem] text-ink-muted">{item.cardLine}</p>
+    {item.pending && <p class="mt-2"><Pending label="διάθεση μέσω Prebook προς επιβεβαίωση" /></p>}
+    <div class="mt-auto flex items-center justify-between gap-4 pt-5">
+      <p class="t-num font-serif text-xl text-plum">{formatPrice(item.price)}</p>
+      <span class="link-arrow text-[0.9375rem]" aria-hidden="true"><span>{item.buyLabel}</span><Icon name={item.external ? 'arrow-up-right' : 'arrow-right'} /></span>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,18 @@
+---
+import type { LibraryItem } from '../data/library';
+interface Props {
+  item: LibraryItem;
+  class?: string;
+}
+const { item, class: className } = Astro.props;
+const c = item.cover;
+---
+<div class:list={['book', className]} style={`background:${c.bg};color:${c.fg}`} role="img" aria-label={`Εξώφυλλο: ${item.title}`}>
+  <div>
+    <p class="book-label" style={`color:${c.accent}`}>{c.label}</p>
+    <div class="book-rule" style={`background:${c.accent}`}></div>
+    <p class="book-title">{item.title}</p>
+    {item.subtitle && <p class="book-sub">{item.subtitle}</p>}
+  </div>
+  <p class="book-author" style={`color:${c.accent}`}>{item.author}</p>
+</div>

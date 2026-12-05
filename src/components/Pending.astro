@@ -1,0 +1,11 @@
+---
+// Marks a value the client still has to confirm. Hidden entirely when site.showPending is false.
+import { site } from '../lib/site';
+
+interface Props {
+  label?: string;
+  class?: string;
+}
+const { label = 'προς επιβεβαίωση', class: className } = Astro.props;
+---
+{site.showPending && <span class:list={['pending', className]} title="Στοιχείο προς επιβεβαίωση από το Metamorphosis Center">{label}</span>}

@@ -1,0 +1,171 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import ProgramCard from '../../components/ProgramCard.astro';
+import Newsletter from '../../components/Newsletter.astro';
+import { programs } from '../../data/programs';
+import { pillars } from '../../data/pillars';
+import { educators } from '../../data/educators';
+import { modeLabel, typeLabel } from '../../lib/format';
+
+const programPillars = pillars.filter((p) => p.id !== 'library');
+const teaching = educators.filter((e) => programs.some((p) => p.educator === e.slug));
+// Dated programs first (soonest first), then the rest.
+const sorted = [...programs].sort((a, b) => {
+  if (a.startDate && b.startDate) return a.startDate.localeCompare(b.startDate);
+  if (a.startDate) return -1;
+  if (b.startDate) return 1;
+  return Number(Boolean(a.externalUrl)) - Number(Boolean(b.externalUrl));
+});
+const pillarData = JSON.stringify(programPillars.map((p) => ({ slug: p.slug, title: p.title, line: p.line })));
+---
+<Layout title="Όλα τα προγράμματα">
+  <section class="pb-10 pt-12 lg:pt-16" aria-labelledby="catalog-title">
+    <div class="container-x">
+      <p class="t-eyebrow">Προγράμματα</p>
+      <h1 id="catalog-title" class="t-h1 mt-4" data-catalog-title>Όλα τα <em>προγράμματα</em></h1>
+      <p class="t-lead mt-5 text-ink-muted" data-catalog-lead>Βρες την εκπαίδευση που ταιριάζει σε σένα: ανά θεματική, εκπαιδευτή ή τρόπο παρακολούθησης.</p>
+    </div>
+  </section>
+
+  <section class="pb-[var(--section-y)]" aria-label="Κατάλογος προγραμμάτων" data-catalog data-pillars={pillarData}>
+    <div class="container-x">
+      <!-- Filters -->
+      <form class="rounded-[var(--radius-lg)] border border-line bg-white p-5 shadow-xs lg:p-6" role="search" aria-label="Φίλτρα προγραμμάτων" data-filters onsubmit="return false">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
+          <div class="field flex-1">
+            <label for="f-q" class="label">Αναζήτηση</label>
+            <div class="relative">
+              <Icon name="search" size={20} class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+              <input id="f-q" name="q" type="search" class="input !pl-12" placeholder="Αναζήτηση, π.χ. «άγχος», «φαινομενολογία»" autocomplete="off" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:w-[58%]">
+            <div class="field col-span-2 sm:col-span-1">
+              <label for="f-educator" class="label">Εκπαιδευτής</label>
+              <select id="f-educator" name="educator" class="select">
+                <option value="">Όλοι</option>
+                {teaching.map((e) => <option value={e.slug}>{e.name}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-mode" class="label">Τρόπος</label>
+              <select id="f-mode" name="mode" class="select">
+                <option value="">Όλοι</option>
+                {Object.entries(modeLabel).filter(([v]) => programs.some((p) => p.mode === v)).map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-type" class="label">Τύπος</label>
+              <select id="f-type" name="type" class="select">
+                <option value="">Όλοι</option>
+                {Object.entries(typeLabel).filter(([v]) => programs.some((p) => p.type === v)).map(([v, l]) => <option value={v}>{l}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5 border-t border-line pt-5">
+          <p class="label mb-3" id="f-pillar-label">Θεματική</p>
+          <div class="scroll-x -mx-5 gap-2 px-5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" role="group" aria-labelledby="f-pillar-label">
+            <button type="button" class="chip" aria-pressed="true" data-pillar="">Όλες</button>
+            {programPillars.map((p) => <button type="button" class="chip" aria-pressed="false" data-pillar={p.slug}>{p.title}</button>)}
+          </div>
+        </div>
+      </form>
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <p class="t-small font-semibold text-plum" aria-live="polite" data-count>{programs.length} προγράμματα</p>
+        <button type="button" class="link t-small" data-clear hidden>Καθαρισμός φίλτρων</button>
+      </div>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-results>
+        {sorted.map((p) => <ProgramCard program={p} headingLevel="h2" filterable />)}
+      </div>
+
+      <div class="card mt-6 p-10 text-center" data-empty hidden>
+        <p class="t-h4">Δεν βρήκαμε πρόγραμμα με αυτά τα φίλτρα.</p>
+        <p class="mt-2 text-ink-muted">Δοκίμασε λιγότερα φίλτρα ή <a href="/imerologio/" class="link">δες όλο το ημερολόγιο</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <Newsletter />
+</Layout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-catalog]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-filters]')!;
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-program]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-pillar]'));
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
+    const title = document.querySelector<HTMLElement>('[data-catalog-title]')!;
+    const lead = document.querySelector<HTMLElement>('[data-catalog-lead]')!;
+    const defaultTitle = title.innerHTML;
+    const defaultLead = lead.textContent;
+    const pillarInfo: { slug: string; title: string; line: string }[] = JSON.parse(root.dataset.pillars || '[]');
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    const today = new Date().toISOString().slice(0, 10);
+
+    const params = new URLSearchParams(location.search);
+    const state = {
+      pylonas: params.get('pylonas') || '',
+      q: params.get('q') || '',
+      educator: params.get('ekpaideftis') || '',
+      mode: params.get('tropos') || '',
+      type: params.get('typos') || '',
+    };
+    (form.elements.namedItem('q') as HTMLInputElement).value = state.q;
+    (form.elements.namedItem('educator') as HTMLSelectElement).value = state.educator;
+    (form.elements.namedItem('mode') as HTMLSelectElement).value = state.mode;
+    (form.elements.namedItem('type') as HTMLSelectElement).value = state.type;
+
+    const apply = () => {
+      const q = norm(state.q);
+      let shown = 0;
+      cards.forEach((card) => {
+        const past = card.dataset.end && card.dataset.end < today;
+        const ok = !past
+          && (!state.pylonas || (card.dataset.pillars || '').split(' ').includes(state.pylonas))
+          && (!state.educator || card.dataset.educator === state.educator)
+          && (!state.mode || card.dataset.mode === state.mode)
+          && (!state.type || card.dataset.type === state.type)
+          && (!q || (card.dataset.search || '').includes(q));
+        card.hidden = !ok;
+        if (ok) { shown++; card.classList.add('is-in'); }
+      });
+      count.textContent = `${shown} ${shown === 1 ? 'πρόγραμμα' : 'προγράμματα'}`;
+      empty.hidden = shown > 0;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.pillar === state.pylonas)));
+      clear.hidden = !(state.pylonas || state.q || state.educator || state.mode || state.type);
+
+      const info = pillarInfo.find((p) => p.slug === state.pylonas);
+      if (info) { title.textContent = info.title; lead.textContent = info.line; }
+      else { title.innerHTML = defaultTitle; lead.textContent = defaultLead; }
+
+      const next = new URLSearchParams();
+      if (state.pylonas) next.set('pylonas', state.pylonas);
+      if (state.q) next.set('q', state.q);
+      if (state.educator) next.set('ekpaideftis', state.educator);
+      if (state.mode) next.set('tropos', state.mode);
+      if (state.type) next.set('typos', state.type);
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    };
+
+    chips.forEach((chip) => chip.addEventListener('click', () => { state.pylonas = chip.dataset.pillar || ''; apply(); }));
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement | HTMLSelectElement;
+      if (t.name in state) (state as Record<string, string>)[t.name] = t.value;
+      apply();
+    });
+    clear.addEventListener('click', () => {
+      Object.assign(state, { pylonas: '', q: '', educator: '', mode: '', type: '' });
+      form.reset();
+      apply();
+    });
+    apply();
+  }
+</script>
