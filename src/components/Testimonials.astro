@@ -25,9 +25,9 @@ const reviews = [
     </div>
     <ul class="mt-12 grid gap-6 md:grid-cols-3" data-stagger>
       {reviews.map((r) => (
-        <li class="card reveal flex flex-col p-7 lg:p-8">
+        <li class="card reveal flex min-w-0 flex-col p-6 sm:p-7 lg:p-8">
           <Icon name="quote" size={28} class="text-pink-soft" />
-          <blockquote class="mt-5 flex-1 font-serif text-[1.5rem] leading-snug text-plum">«{r.text}»</blockquote>
+          <blockquote class="mt-5 flex-1 font-serif text-[1.3rem] leading-snug text-plum [overflow-wrap:break-word] sm:text-[1.5rem]">«{r.text}»</blockquote>
           <p class="t-small mt-6 font-semibold text-ink">{r.name}</p>
           <p class="t-small text-ink-muted">Κριτική για το Metamorphosis Center</p>
         </li>

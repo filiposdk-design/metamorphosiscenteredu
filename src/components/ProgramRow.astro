@@ -22,7 +22,7 @@ const price = formatPrice(p.price);
     <h3 class="t-h4 mt-1 !text-[1.1875rem] !leading-snug">
       <a href={programHref(p)} class="stretched hover:text-pink-deep">{p.title}</a>
     </h3>
-    <ul class="mt-3 flex flex-wrap gap-2">
+    <ul class="mt-3 flex flex-wrap gap-2 [&>li]:max-w-full [&>li]:!whitespace-normal">
       <li class="chip">{pillarById(p.pillars[0]).title}</li>
       {hoursLabel(p) && <li class="chip"><Icon name="clock" />{hoursLabel(p)}{p.hoursPending && <Pending label=";" class="!px-1.5" />}</li>}
       <li class="chip"><Icon name={p.mode === 'in-person' ? 'map-pin' : 'monitor'} />{p.mode ? modeLabel[p.mode] : 'Τρόπος'}{!p.mode && <Pending label=";" class="!px-1.5" />}</li>
